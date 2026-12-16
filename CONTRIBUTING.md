@@ -67,8 +67,17 @@ Une nouvelle modification après l'approbation annule celle-ci : il faut relire 
    git push -u origin feat/moteur-regles
    ```
 
-4. Ouvre la PR sur GitHub. Écris `Closes #12` dans la description : l'issue se fermera à la fusion.
-5. Demande une relecture, corrige si besoin, puis fusionne.
+   La branche n'existe que sur ton PC jusqu'au premier `push`, qui la crée sur GitHub. Rien à créer à la main sur le site.
+
+4. Ouvre la PR avec le lien que `git push` affiche. Écris `Closes #12` dans la description : l'issue se fermera à la fusion.
+5. Demande une relecture. Pour corriger : reste sur ta branche, `git add .`, `git commit`, `git push` ; la PR se met à jour.
+6. CI verte et PR approuvée : « Squash and merge ». Puis reviens sur `master` :
+
+   ```bash
+   git switch master
+   git pull
+   git branch -d feat/moteur-regles
+   ```
 
 ## Nommer les branches et les commits
 
