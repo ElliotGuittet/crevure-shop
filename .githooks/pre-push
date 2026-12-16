@@ -1,0 +1,17 @@
+#!/bin/sh
+# Refuse les push directs sur master.
+# À activer une fois par PC : git config core.hooksPath .githooks
+
+while read -r _local_ref _local_sha remote_ref _remote_sha; do
+  case "$remote_ref" in
+    refs/heads/main | refs/heads/master)
+      echo "Push refusé : on ne pousse pas directement sur ${remote_ref#refs/heads/}." >&2
+      echo "Crée une branche, puis une pull request :" >&2
+      echo "  git switch -c feat/ma-tache" >&2
+      echo "  git push -u origin feat/ma-tache" >&2
+      exit 1
+      ;;
+  esac
+done
+
+exit 0

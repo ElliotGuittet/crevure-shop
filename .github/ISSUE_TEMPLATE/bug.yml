@@ -1,0 +1,24 @@
+name: Bug
+description: Quelque chose ne marche pas
+labels: [bug]
+body:
+  - type: textarea
+    id: etapes
+    attributes:
+      label: Comment le reproduire
+      placeholder: |
+        1. J'écris « PC gamer à 1200 € »
+        2. Je clique sur Générer
+    validations:
+      required: true
+  - type: textarea
+    id: resultat
+    attributes:
+      label: Ce qui se passe, et ce qui devrait se passer
+    validations:
+      required: true
+  - type: textarea
+    id: erreur
+    attributes:
+      label: Message d'erreur
+      render: text

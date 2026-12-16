@@ -1,0 +1,4 @@
+# Ces fichiers cassent sous Linux et dans les Actions si Windows change leurs fins de ligne.
+*.sh        text eol=lf
+mvnw        text eol=lf
+.githooks/* text eol=lf

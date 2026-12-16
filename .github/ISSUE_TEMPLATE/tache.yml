@@ -1,0 +1,34 @@
+name: Tâche
+description: Une chose à faire, par une seule personne, en une demi-journée maximum
+body:
+  - type: textarea
+    id: objectif
+    attributes:
+      label: Objectif
+      placeholder: Ce que l'application saura faire une fois la tâche finie
+    validations:
+      required: true
+  - type: textarea
+    id: fini
+    attributes:
+      label: C'est fini quand
+      value: "- [ ] "
+    validations:
+      required: true
+  - type: dropdown
+    id: partie
+    attributes:
+      label: Partie
+      options:
+        - Données
+        - Moteur
+        - IA
+        - Front
+        - Intégration
+    validations:
+      required: true
+  - type: input
+    id: depend
+    attributes:
+      label: Dépend de
+      placeholder: "#12"

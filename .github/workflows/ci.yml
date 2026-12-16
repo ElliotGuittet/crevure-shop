@@ -1,0 +1,109 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Un nouveau push sur la même branche annule la vérification précédente.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  detecter:
+    name: Détecter les dossiers
+    runs-on: ubuntu-latest
+    outputs:
+      back: ${{ steps.dossiers.outputs.back }}
+      front: ${{ steps.dossiers.outputs.front }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: dossiers
+        run: |
+          if [ -f backend/pom.xml ]; then
+            echo "back=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::backend/pom.xml introuvable : le back n'est pas testé."
+          fi
+          if [ -f frontend/package.json ]; then
+            echo "front=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::frontend/package.json introuvable : le front n'est pas testé."
+          fi
+
+  back:
+    name: Back (Java)
+    needs: detecter
+    if: needs.detecter.outputs.back == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        # À garder identique à l'image de docker-compose.yml.
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_DB: test
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # Base jetable, créée pour la vérification : ce ne sont pas de vrais identifiants.
+      SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/test
+      SPRING_DATASOURCE_USERNAME: test
+      SPRING_DATASOURCE_PASSWORD: test
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      # Ollama ne tourne pas ici : les tests marqués @Tag("ollama") sont ignorés.
+      - name: Compiler et tester
+        run: bash ./mvnw --batch-mode verify -DexcludedGroups=ollama
+
+  front:
+    name: Front (React)
+    needs: detecter
+    if: needs.detecter.outputs.front == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint --if-present
+      - run: npm test --if-present
+      - run: npm run build
+
+  # Un seul résultat à regarder : vert seulement si rien n'a échoué.
+  ci:
+    name: CI
+    needs: [detecter, back, front]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Vérifier les résultats
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
