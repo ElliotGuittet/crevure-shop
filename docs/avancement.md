@@ -1,6 +1,6 @@
 # Avancement du projet
 
-Mis à jour le 16/12/2026 à 19 h. Rendu : oral et démo le **vendredi 18/12/2026**.
+Mis à jour le 16/12/2026 à 20 h. Rendu : oral et démo le **vendredi 18/12/2026**.
 
 🟢 fait · 🟡 en cours · ⚪ pas commencé
 
@@ -8,7 +8,7 @@ Mis à jour le 16/12/2026 à 19 h. Rendu : oral et démo le **vendredi 18/12/202
 
 | Membre | Rôle | Avancement | Fait |
 |---|---|---|:---:|
-| [GONFIANTINI](#gonfiantini) | Architecture, déploiement automatisé, tests | 🟢🟢🟢🟢🟢🟢🟢🟢🟢🟢🟡⚪⚪ | 10/13 |
+| [GONFIANTINI](#gonfiantini) | Architecture, déploiement automatisé, tests | 🟢🟢🟢🟢🟢🟢🟢🟢🟢🟢🟢🟡⚪ | 11/13 |
 | [POURRE](#pourre) | Spring AI et backend | 🟢⚪ | 1/2 |
 | [HONG](#hong) | Backend, veille techno | 🟢⚪ | 1/2 |
 | [GUITTET](#guittet) | Base de données et frontend | 🟢⚪⚪⚪ | 1/4 |
@@ -33,8 +33,8 @@ flowchart TB
   G10["🟢 Nettoyer CONTRIBUTING.md"]:::fait
   G6["🟢 Docker Compose : backend, frontend, PostgreSQL"]:::fait
   G11["🟢 Pile readAll : back, front, données fictives"]:::fait
-  G12["🟡 Installer la pile sur la VM"]:::encours
-  G7["⚪ Déploiement automatisé sur la VM"]:::afaire
+  G12["🟢 Installer la pile sur la VM"]:::fait
+  G7["🟡 Déploiement automatisé sur la VM"]:::encours
   G8["⚪ Outils et stratégie de test"]:::afaire
   G0 ~~~ G1 ~~~ G2 ~~~ G3 ~~~ G4 ~~~ G5 ~~~ G9 ~~~ G10 ~~~ G6 ~~~ G11 ~~~ G12 ~~~ G7 ~~~ G8
 ```
@@ -51,8 +51,8 @@ flowchart TB
 | 🟢 | Nettoyer `CONTRIBUTING.md` : règles seulement, sans doublon avec `CLAUDE.md` (demande de POURRE) | PR #6 |
 | 🟢 | Docker Compose : PostgreSQL, Ollama, backend et frontend | PR #7 |
 | 🟢 | Pile readAll : backend `GET /api/composants`, page React, Dockerfiles, 15 pièces fictives en attendant le dataset | PR #8 |
-| 🟡 | Installer la pile sur la VM : base et Ollama en place, back et front à lancer | VM |
-| ⚪ | Déploiement automatisé sur la VM |  |
+| 🟢 | Installer la pile sur la VM : base, Ollama, back et front tournent | PR #9 |
+| 🟡 | Déploiement automatisé sur la VM : timer systemd qui redéploie quand master change | PR en cours |
 | ⚪ | Outils et stratégie de test |  |
 
 ## POURRE

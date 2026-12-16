@@ -79,7 +79,15 @@ Le backend est une seule application : catalogue, règles de compatibilité et c
 4. Modèle téléchargé dans le conteneur : `docker compose exec ollama-config ollama pull ministral-3:3b`.
 5. Ollama installé hors Docker (premier test du modèle) désinstallé : tout passe par le conteneur.
 
-À faire : lancer `backend` et `frontend` (`docker compose --profile app up -d --build`), puis le déploiement automatique.
+6. `docker compose --profile app up -d --build` : `backend` et `frontend` tournent, l'appli répond sur `http://<IP de la VM>`.
+
+### Déploiement automatique
+
+La VM n'est pas joignable depuis Internet : c'est elle qui va chercher les nouveautés. Toutes les minutes, un timer systemd lance `scripts/deploy.sh`. Si `master` a changé sur GitHub, le script le récupère et relance `docker compose --profile app up -d --build`. Sinon, il ne fait rien.
+
+Mise en place, une seule fois, sur la VM : `sh scripts/installer-deploiement.sh` (le proxy est lu dans le `.env`).
+
+Suivre les déploiements : `journalctl -u crevure-deploy -f`. Déployer tout de suite : `sudo systemctl start crevure-deploy`.
 
 Performances mesurées de `ministral-3:3b` sur la VM : **16,8 tokens/s** en génération, **149 tokens/s** en lecture du prompt, environ 30 s pour une réponse de 360 tokens. D'où le streaming et les réponses courtes conseillés plus bas.
 
@@ -258,7 +266,6 @@ Responsable : GUITTET. Squelette en place dans `frontend/` (React 19, Vite) : un
 
 - Règles de compatibilité entre composants
 - Outils et stratégie de test
-- Automatisation du déploiement (script ou CI)
 
 ## Sources
 
