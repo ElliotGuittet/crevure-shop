@@ -1,0 +1,129 @@
+# Avancement du projet
+
+Mis à jour le 16/12/2026 à 16 h. Rendu : oral et démo le **vendredi 18/12/2026**.
+
+🟢 fait · 🟡 en cours · ⚪ pas commencé
+
+## Tableau de bord
+
+| Membre | Rôle | Avancement | Fait |
+|---|---|---|:---:|
+| [GONFIANTINI](#gonfiantini) | Architecture, déploiement automatisé, tests | 🟢🟢🟢🟢🟢🟡⚪⚪⚪ | 5/9 |
+| [POURRE](#pourre) | Spring AI et backend | 🟢⚪ | 1/2 |
+| [HONG](#hong) | Backend, veille techno | 🟢⚪ | 1/2 |
+| [GUITTET](#guittet) | Base de données et frontend | 🟢⚪⚪⚪ | 1/4 |
+| [VASSET](#vasset) | Qualité du code, principes SOLID | ⚪ | 0/1 |
+
+## GONFIANTINI
+
+*Architecture, déploiement automatisé, tests*
+
+```mermaid
+flowchart TB
+  classDef fait fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+  classDef encours fill:#fff3c4,stroke:#f9a825,color:#6d4c00
+  classDef afaire fill:#eeeeee,stroke:#9e9e9e,color:#424242
+  G0["🟢 Choisir les technologies : Java 25, Spring, PostgreSQL, Docker Compose, React"]:::fait
+  G1["🟢 Installer Ollama sur la VM et configurer le proxy"]:::fait
+  G2["🟢 Tester ministral-3:3b : 16,8 tokens/s, modèle retenu"]:::fait
+  G3["🟢 Schéma d'architecture et parcours IA"]:::fait
+  G4["🟢 Passer la CI en Java 25"]:::fait
+  G5["🟡 Tableau d'avancement"]:::encours
+  G6["⚪ Docker Compose : backend, frontend, PostgreSQL"]:::afaire
+  G7["⚪ Déploiement automatisé sur la VM"]:::afaire
+  G8["⚪ Outils et stratégie de test"]:::afaire
+  G0 ~~~ G1 ~~~ G2 ~~~ G3 ~~~ G4 ~~~ G5 ~~~ G6 ~~~ G7 ~~~ G8
+```
+
+| Statut | Tâche | Trace |
+|:---:|---|---|
+| 🟢 | Choisir les technologies : Java 25, Spring, PostgreSQL, Docker Compose, React | PR #2 |
+| 🟢 | Installer Ollama sur la VM et configurer le proxy | VM |
+| 🟢 | Tester ministral-3:3b : 16,8 tokens/s, modèle retenu | PR #4 |
+| 🟢 | Schéma d'architecture et parcours IA | PR #3 |
+| 🟢 | Passer la CI en Java 25 | PR #4 |
+| 🟡 | Tableau d'avancement | ce document |
+| ⚪ | Docker Compose : backend, frontend, PostgreSQL |  |
+| ⚪ | Déploiement automatisé sur la VM |  |
+| ⚪ | Outils et stratégie de test |  |
+
+## POURRE
+
+*Spring AI et backend*
+
+```mermaid
+flowchart TB
+  classDef fait fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+  classDef encours fill:#fff3c4,stroke:#f9a825,color:#6d4c00
+  classDef afaire fill:#eeeeee,stroke:#9e9e9e,color:#424242
+  P0["🟢 Config GitHub : CI, règles, modèles, hook anti-push"]:::fait
+  P1["⚪ Brancher Spring AI sur Ollama"]:::afaire
+  P0 ~~~ P1
+```
+
+| Statut | Tâche | Trace |
+|:---:|---|---|
+| 🟢 | Config GitHub : CI, règles, modèles, hook anti-push | PR #1 |
+| ⚪ | Brancher Spring AI sur Ollama |  |
+
+## HONG
+
+*Backend, veille techno*
+
+```mermaid
+flowchart TB
+  classDef fait fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+  classDef encours fill:#fff3c4,stroke:#f9a825,color:#6d4c00
+  classDef afaire fill:#eeeeee,stroke:#9e9e9e,color:#424242
+  H0["🟢 README : technologies et fonctionnalités"]:::fait
+  H1["⚪ Backend (tâches à découper)"]:::afaire
+  H0 ~~~ H1
+```
+
+| Statut | Tâche | Trace |
+|:---:|---|---|
+| 🟢 | README : technologies et fonctionnalités | commit MAJ du README.md |
+| ⚪ | Backend (tâches à découper) |  |
+
+## GUITTET
+
+*Base de données et frontend*
+
+```mermaid
+flowchart TB
+  classDef fait fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+  classDef encours fill:#fff3c4,stroke:#f9a825,color:#6d4c00
+  classDef afaire fill:#eeeeee,stroke:#9e9e9e,color:#424242
+  G0["🟢 Création du dépôt"]:::fait
+  G1["⚪ Structure de la base PostgreSQL"]:::afaire
+  G2["⚪ Import du dataset pc-part-dataset"]:::afaire
+  G3["⚪ Frontend React"]:::afaire
+  G0 ~~~ G1 ~~~ G2 ~~~ G3
+```
+
+| Statut | Tâche | Trace |
+|:---:|---|---|
+| 🟢 | Création du dépôt | commit initial |
+| ⚪ | Structure de la base PostgreSQL |  |
+| ⚪ | Import du dataset pc-part-dataset |  |
+| ⚪ | Frontend React |  |
+
+## VASSET
+
+*Qualité du code, principes SOLID*
+
+```mermaid
+flowchart TB
+  classDef fait fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+  classDef encours fill:#fff3c4,stroke:#f9a825,color:#6d4c00
+  classDef afaire fill:#eeeeee,stroke:#9e9e9e,color:#424242
+  V0["⚪ Relecture qualité, dès les premières PR de code"]:::afaire
+```
+
+| Statut | Tâche | Trace |
+|:---:|---|---|
+| ⚪ | Relecture qualité, dès les premières PR de code |  |
+
+## Comment le tenir à jour
+
+Chaque membre met à jour sa partie dans la PR de sa tâche : ⚪ → 🟡 quand il commence, 🟡 → 🟢 à la fusion. Dans le schéma, change aussi la classe du nœud (`afaire`, `encours`, `fait`). Les tâches « à découper » seront précisées par leur responsable.
