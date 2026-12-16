@@ -53,12 +53,12 @@ Le backend est une seule application : catalogue, règles de compatibilité et c
 | Partie | Choix | État |
 |---|---|---|
 | Langage backend | Java 25 | ✅ CI en Java 25 |
-| Framework | Spring Boot 4.2.0 (Web, Data JPA, Validation), Lombok | 🔧 |
+| Framework | Spring Boot 4.2.0 (Web, Data JPA, Validation), Lombok | ✅ `backend/` |
 | IA | Spring AI + Ollama | 🔧 |
 | Modèle | `ministral-3:3b` | ✅ testé sur la VM |
-| Base de données | PostgreSQL | 🔧 |
-| Frontend | React | 🔧 version ❓ |
-| Déploiement | Docker Compose sur la VM | ✅ base et Ollama, 🔧 back et front |
+| Base de données | PostgreSQL | ✅ (données fictives) |
+| Frontend | React 19 avec Vite (version donnée par le squelette, à valider) | ✅ `frontend/` |
+| Déploiement | Docker Compose sur la VM | ✅ |
 
 ## VM de déploiement
 
@@ -80,8 +80,8 @@ Performances mesurées de `ministral-3:3b` sur la VM : **16,8 tokens/s** en gén
 |---|---|---|---|---|
 | `postgres` | `pgvector/pgvector:pg17` (même image que la CI) | Base de données | `127.0.0.1:5432` (réglable : `POSTGRES_PORT`) | ✅ |
 | `ollama-config` | `ollama/ollama:0.40.22` | Ollama et le modèle | aucun (interne) | ✅ |
-| `backend` | construit depuis `backend/` | API Spring Boot | `8080` | 🔧 attend `backend/Dockerfile` |
-| `frontend` | construit depuis `frontend/` | React | `80` | 🔧 attend `frontend/Dockerfile` |
+| `backend` | construit depuis `backend/` | API Spring Boot | `8080` | ✅ |
+| `frontend` | construit depuis `frontend/` (nginx) | React | `80` | ✅ |
 
 Dans Compose, un conteneur joint un autre par son **nom de service** : le backend parle à `postgres:5432` et à `http://ollama-config:11434`. Ces adresses lui sont passées en variables d'environnement (`SPRING_DATASOURCE_URL`, `OLLAMA_URL`).
 
@@ -107,11 +107,23 @@ Responsable : GUITTET. Données issues de `docyx/pc-part-dataset` (MIT, PCPartPi
 
 Limites connues : beaucoup de prix vides, et pas de socket pour les processeurs alors que les cartes mères l'ont. Ça touche directement les règles de compatibilité.
 
-❓ Schéma des tables : à venir.
+Provisoire, en attendant le schéma et le dataset de GUITTET : une table `composant` (`id`, `type`, `marque`, `nom`, `prix`) avec 15 pièces **fictives**.
+
+- Les tables sont créées par `backend/src/main/resources/schema.sql`, les données insérées par `data.sql`. Spring les exécute à chaque démarrage ; ils sont écrits pour ne rien dupliquer (`CREATE TABLE IF NOT EXISTS`, `ON CONFLICT DO NOTHING`).
+- Hibernate ne crée pas les tables : il vérifie seulement qu'elles correspondent aux classes Java (`ddl-auto=validate`).
+- Pour passer au vrai dataset : remplacer ces deux fichiers et adapter `Composant.java`.
 
 ## Backend
 
 Responsables : POURRE (Spring AI), HONG.
+
+Squelette en place dans `backend/` (paquet `fr.crevure.shop`) :
+
+| Route | État |
+|---|---|
+| `GET /api/composants?page=0&size=50` | ✅ toutes les pièces, page par page (50 par défaut) |
+
+Lancer sur un PC : base démarrée avec `docker compose up -d postgres`, puis `./mvnw spring-boot:run` dans `backend/`. Les identifiants par défaut sont ceux du `.env.example`.
 
 Routes proposées (à valider par le groupe) :
 
@@ -218,7 +230,10 @@ Pour afficher la réponse au fur et à mesure (conseillé, une réponse complèt
 
 ## Frontend
 
-Responsable : GUITTET. ❓ Version de React et structure à venir.
+Responsable : GUITTET. Squelette en place dans `frontend/` (React 19, Vite) : une page qui affiche toutes les pièces, 50 par page.
+
+- Le navigateur appelle toujours `/api/...` sur le même serveur. En dev, Vite relaie vers `localhost:8080` (`vite.config.js`) ; en production, nginx relaie vers le service `backend` (`frontend/nginx.conf`). Pas de CORS à gérer.
+- Lancer en dev : `npm install` puis `npm run dev` (http://localhost:5173), avec le backend lancé sur le PC.
 
 ## Tests et CI
 
@@ -229,7 +244,6 @@ Responsable : GUITTET. ❓ Version de React et structure à venir.
 ## Points ouverts
 
 - Règles de compatibilité entre composants
-- Version de React
 - Outils et stratégie de test
 - Automatisation du déploiement (script ou CI)
 
