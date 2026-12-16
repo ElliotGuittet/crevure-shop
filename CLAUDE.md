@@ -29,10 +29,11 @@ Tout autre besoin est hors périmètre tant que le groupe ne l'a pas demandé.
 | Partie | Choix |
 |---|---|
 | Frontend | React |
-| Backend | Java, framework Spring |
+| Backend | Java 25, framework Spring |
+| Base de données | PostgreSQL |
 | IA | Spring AI, avec un Ollama local |
 | Modèle | `ministral-3:3b`, à confirmer par un test de vitesse sur la VM (solution de repli : `qwen3:4b`) |
-| Déploiement | Automatisé, sur une VM |
+| Déploiement | Automatisé, sur une VM, avec Docker Compose |
 
 ## Données
 
@@ -60,22 +61,21 @@ Une présentation orale et une démonstration, le vendredi 18 décembre 2026. Au
 
 ## Règles de travail
 
+- Git, branches, commits et pull requests : suis `CONTRIBUTING.md`. Personne ne pousse sur `master`.
 - Agile allégé : le projet est trop court pour appliquer toute la méthode.
 - Le groupe a carte blanche sur les outils et les moyens.
 - Tout est archivé, y compris les prompts, pour montrer le travail aux instructeurs. Ne supprime et n'écrase jamais un prompt archivé.
 
 ## État actuel
 
-Dépôt vide : seuls `README.md`, `.gitignore` et ce fichier existent. Il n'y a encore ni code, ni commande de build, de lancement ou de test.
+Le dépôt contient la configuration GitHub (CI, modèles, règles de contribution) et la documentation. Il n'y a pas encore de code dans `backend/` ni `frontend/`.
 
 ## À définir
 
 Ces points ne sont pas décidés. Ne les suppose pas : demande.
 
 - Règles de compatibilité entre composants
-- Outil de déploiement
-- Versions de Java, Spring et React, et moteur de base de données
+- Versions de Spring et de React
 - Outils et stratégie de test
-- Organisation du dépôt et des branches
 
 Quand un point est tranché, déplace-le dans la section correspondante.
