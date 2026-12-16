@@ -58,7 +58,7 @@ Le backend est une seule application : catalogue, règles de compatibilité et c
 | Modèle | `ministral-3:3b` | ✅ testé sur la VM |
 | Base de données | PostgreSQL | 🔧 |
 | Frontend | React | 🔧 version ❓ |
-| Déploiement | Docker Compose sur la VM | 🔧 |
+| Déploiement | Docker Compose sur la VM | ✅ base et Ollama, 🔧 back et front |
 
 ## VM de déploiement
 
@@ -74,16 +74,32 @@ Performances mesurées de `ministral-3:3b` sur la VM : **16,8 tokens/s** en gén
 
 ## Docker Compose
 
-🔧 Fichier `docker-compose.yml` à la racine, pas encore écrit.
+✅ Fichier `docker-compose.yml` à la racine. Les mots de passe et le proxy sont dans un fichier `.env`, jamais commité (modèle : `.env.example`).
 
-| Service | Rôle | Port interne | État |
-|---|---|---|---|
-| `ollama-config` | Ollama et le modèle | 11434 | 🔧 nom décidé |
-| backend | API Spring Boot | ❓ | ❓ nom à définir |
-| frontend | React | ❓ | ❓ nom à définir |
-| base | PostgreSQL | 5432 | ❓ nom à définir |
+| Service | Image | Rôle | Port vu depuis la VM | État |
+|---|---|---|---|---|
+| `postgres` | `pgvector/pgvector:pg17` (même image que la CI) | Base de données | `127.0.0.1:5432` | ✅ |
+| `ollama-config` | `ollama/ollama` | Ollama et le modèle | aucun (interne) | ✅ |
+| `backend` | construit depuis `backend/` | API Spring Boot | `8080` | 🔧 attend `backend/Dockerfile` |
+| `frontend` | construit depuis `frontend/` | React | `80` | 🔧 attend `frontend/Dockerfile` |
 
-Dans Compose, un conteneur joint un autre par son **nom de service** : le backend parle à Ollama sur `http://ollama-config:11434`.
+Dans Compose, un conteneur joint un autre par son **nom de service** : le backend parle à `postgres:5432` et à `http://ollama-config:11434`. Ces adresses lui sont passées en variables d'environnement (`SPRING_DATASOURCE_URL`, `OLLAMA_URL`).
+
+`backend` et `frontend` sont dans le profil `app` : ils ne démarrent qu'avec `--profile app`, ce qui permet de lancer la base et Ollama avant qu'il y ait du code.
+
+### Lancer sur la VM
+
+```bash
+cp .env.example .env            # une fois, puis remplir les valeurs (proxy compris)
+docker compose up -d            # base + Ollama
+docker compose exec ollama-config ollama pull ministral-3:3b   # une fois, le modèle reste dans le volume
+docker compose --profile app up -d --build   # + backend et frontend, quand ils existent
+docker compose ps               # état des services
+```
+
+Les données de la base et le modèle sont gardés dans les volumes `postgres-data` et `ollama-data` entre deux redémarrages.
+
+Pour le backend et le frontend, chaque équipe ajoute un `Dockerfile` dans son dossier. Le backend écoute sur le port 8080 et le frontend sur le port 80 dans son conteneur. Si vous changez un port, mettez à jour `docker-compose.yml` et ce tableau.
 
 ## Base de données
 
@@ -165,7 +181,7 @@ Le conteneur `ollama-config` a son propre stockage : il faut y télécharger le 
 docker compose exec ollama-config ollama pull ministral-3:3b
 ```
 
-Sur la VM, le service Ollama installé directement sur la machine utilise déjà le port 11434. Si le conteneur publie aussi ce port, il faudra arrêter l'un des deux (`sudo systemctl disable --now ollama`).
+Le conteneur ne publie pas de port : il n'entre donc pas en conflit avec l'Ollama installé directement sur la VM (port 11434), qui reste utilisable pour les tests.
 
 ### Appeler le modèle
 
@@ -215,7 +231,6 @@ Responsable : GUITTET. ❓ Version de React et structure à venir.
 - Règles de compatibilité entre composants
 - Version de React
 - Outils et stratégie de test
-- Noms des services backend, frontend et base dans Compose
 - Automatisation du déploiement (script ou CI)
 
 ## Sources
