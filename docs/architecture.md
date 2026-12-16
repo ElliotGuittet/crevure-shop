@@ -1,0 +1,224 @@
+# Documentation technique : architecture
+
+Référence technique de Crevure Shop pour l'équipe : ce qui est en place, comment les briques se parlent, et comment les configurer. Chacun y pioche ce dont il a besoin.
+
+Responsable : GONFIANTINI (architecture). Une info manque ou est fausse : signale-le, ou corrige-la dans une PR.
+
+Légende : ✅ en place · 🔧 décidé, pas encore en place · ❓ à définir
+
+## Sommaire
+
+1. [Vue d'ensemble](#vue-densemble)
+2. [Technologies et versions](#technologies-et-versions)
+3. [VM de déploiement](#vm-de-déploiement)
+4. [Docker Compose](#docker-compose)
+5. [Base de données](#base-de-données)
+6. [Backend](#backend)
+7. [IA : Spring AI et Ollama](#ia--spring-ai-et-ollama)
+8. [Frontend](#frontend)
+9. [Tests et CI](#tests-et-ci)
+10. [Points ouverts](#points-ouverts)
+
+## Vue d'ensemble
+
+```mermaid
+flowchart TB
+  client["Navigateur du client"]
+  subgraph vm["VM Debian 13 · Docker Compose"]
+    front["Frontend React<br/>frontend/"]
+    back["Backend Spring Boot<br/>backend/"]
+    db[("PostgreSQL<br/>composants")]
+    ia["Ollama · ollama-config<br/>ministral-3:3b"]
+  end
+  client -- HTTP --> front
+  front -- "REST / JSON" --> back
+  back -- "SQL (JPA)" --> db
+  back -- "Spring AI · HTTP :11434" --> ia
+```
+
+Le backend est une seule application : catalogue, règles de compatibilité et conseil IA.
+
+**Parcours d'une demande à l'IA**
+
+1. Le client saisit un budget, ou une configuration commencée et le budget restant.
+2. Le backend cherche en base les pièces compatibles qui rentrent dans le budget (Java classique).
+3. Il envoie au modèle la demande et cette courte liste de pièces réelles.
+4. Le modèle choisit parmi ces pièces et explique son choix.
+5. Le backend vérifie le résultat (pièces existantes, prix total, compatibilité) avant de répondre.
+
+**Principe : le modèle choisit et explique, il n'invente ni pièce ni prix. La base fait foi.**
+
+## Technologies et versions
+
+| Partie | Choix | État |
+|---|---|---|
+| Langage backend | Java 25 | ✅ CI en Java 25 |
+| Framework | Spring Boot 4.2.0 (Web, Data JPA, Validation), Lombok | 🔧 |
+| IA | Spring AI + Ollama | 🔧 |
+| Modèle | `ministral-3:3b` | ✅ testé sur la VM |
+| Base de données | PostgreSQL | 🔧 |
+| Frontend | React | 🔧 version ❓ |
+| Déploiement | Docker Compose sur la VM | 🔧 |
+
+## VM de déploiement
+
+| Élément | Valeur |
+|---|---|
+| Système | Debian 13 (trixie) |
+| Ressources | 16 vCPU, 11 Gio de RAM, 2 Gio de swap, 41 Go libres |
+| GPU | aucun : Ollama tourne sur le processeur |
+| Réseau | sortie Internet par un proxy ✅ configuré pour Ollama |
+| Ollama | ✅ installé directement sur la VM (service systemd), `ministral-3:3b` téléchargé. Sert aux tests ; en production il passera dans le conteneur `ollama-config` |
+
+Performances mesurées de `ministral-3:3b` sur la VM : **16,8 tokens/s** en génération, **149 tokens/s** en lecture du prompt, environ 30 s pour une réponse de 360 tokens. D'où le streaming et les réponses courtes conseillés plus bas.
+
+## Docker Compose
+
+🔧 Fichier `docker-compose.yml` à la racine, pas encore écrit.
+
+| Service | Rôle | Port interne | État |
+|---|---|---|---|
+| `ollama-config` | Ollama et le modèle | 11434 | 🔧 nom décidé |
+| backend | API Spring Boot | ❓ | ❓ nom à définir |
+| frontend | React | ❓ | ❓ nom à définir |
+| base | PostgreSQL | 5432 | ❓ nom à définir |
+
+Dans Compose, un conteneur joint un autre par son **nom de service** : le backend parle à Ollama sur `http://ollama-config:11434`.
+
+## Base de données
+
+Responsable : GUITTET. Données issues de `docyx/pc-part-dataset` (MIT, PCPartPicker, prix en dollars de juillet 2025).
+
+Limites connues : beaucoup de prix vides, et pas de socket pour les processeurs alors que les cartes mères l'ont. Ça touche directement les règles de compatibilité.
+
+❓ Schéma des tables : à venir.
+
+## Backend
+
+Responsables : POURRE (Spring AI), HONG.
+
+Routes proposées (à valider par le groupe) :
+
+| Route | Rôle |
+|---|---|
+| `GET /api/composants?type=cpu` | Liste des pièces d'un type |
+| `GET /api/composants/{id}` | Détail d'une pièce |
+| `POST /api/conseil/budget` | Besoin 1 : `{ "budget": 1000 }` |
+| `POST /api/conseil/completer` | Besoin 2 : `{ "budget": 400, "pieces": [1, 2] }` |
+
+## IA : Spring AI et Ollama
+
+### Dépendances Maven
+
+Spring AI se gère avec son BOM, puis on ajoute le starter Ollama :
+
+```xml
+<dependencyManagement>
+  <dependencies>
+    <dependency>
+      <groupId>org.springframework.ai</groupId>
+      <artifactId>spring-ai-bom</artifactId>
+      <version>2.1.0</version>
+      <type>pom</type>
+      <scope>import</scope>
+    </dependency>
+  </dependencies>
+</dependencyManagement>
+
+<dependencies>
+  <dependency>
+    <groupId>org.springframework.ai</groupId>
+    <artifactId>spring-ai-starter-model-ollama</artifactId>
+  </dependency>
+</dependencies>
+```
+
+> À vérifier au moment de créer le projet : que Spring AI 2.1.0 accepte Spring Boot 4.2.0. La doc indique seulement que Spring AI 2.0.x va avec Spring Boot 4.0 et 4.1. Le plus simple est de générer le projet sur start.spring.io et de garder la version qu'il propose.
+
+### Configuration (`application.properties`)
+
+```properties
+spring.ai.model.chat=ollama
+spring.ai.ollama.base-url=${OLLAMA_URL:http://localhost:11434}
+spring.ai.ollama.chat.model=ministral-3:3b
+
+# Réponses plus stables et plus courtes : important pour la démo
+spring.ai.ollama.chat.temperature=0.2
+spring.ai.ollama.chat.num-predict=300
+
+# On ne télécharge pas le modèle au démarrage du backend (voir ci-dessous)
+spring.ai.ollama.init.pull-model-strategy=never
+```
+
+`OLLAMA_URL` permet d'utiliser la même configuration partout :
+
+| Où tourne le backend | Valeur de `OLLAMA_URL` |
+|---|---|
+| Sur ton PC, avec un Ollama local | rien à mettre (`http://localhost:11434`) |
+| Dans Docker Compose sur la VM | `http://ollama-config:11434` |
+
+Dans Docker Compose, les conteneurs se joignent par leur nom de service : `ollama-config` pour Ollama.
+
+Le conteneur `ollama-config` a son propre stockage : il faut y télécharger le modèle une fois, dans un volume pour le garder entre deux redémarrages :
+
+```bash
+docker compose exec ollama-config ollama pull ministral-3:3b
+```
+
+Sur la VM, le service Ollama installé directement sur la machine utilise déjà le port 11434. Si le conteneur publie aussi ce port, il faudra arrêter l'un des deux (`sudo systemctl disable --now ollama`).
+
+### Appeler le modèle
+
+```java
+@Service
+public class ConseilIaService {
+
+    private final ChatClient chatClient;
+
+    public ConseilIaService(ChatClient.Builder builder) {
+        this.chatClient = builder
+            .defaultSystem("""
+                Tu es le conseiller de Crevure Shop. Tu choisis uniquement
+                parmi les pièces fournies. Tu n'inventes ni pièce ni prix.
+                Réponds en français, en 5 lignes maximum.
+                """)
+            .build();
+    }
+
+    public String conseiller(String demande, String piecesCandidates) {
+        return chatClient.prompt()
+            .user(u -> u.text("Demande : {demande}\nPièces disponibles :\n{pieces}")
+                        .param("demande", demande)
+                        .param("pieces", piecesCandidates))
+            .call()
+            .content();
+    }
+}
+```
+
+Rappel du principe (voir `CLAUDE.md`) : le backend choisit en base les pièces compatibles dans le budget, le modèle choisit et explique parmi elles, puis le backend vérifie le résultat. Ne jamais faire confiance à un prix ou à une pièce sortis du modèle.
+
+Pour afficher la réponse au fur et à mesure (conseillé, une réponse complète prend 20 à 30 s sur la VM), remplacer `.call().content()` par `.stream().content()`, qui renvoie un `Flux<String>`.
+
+## Frontend
+
+Responsable : GUITTET. ❓ Version de React et structure à venir.
+
+## Tests et CI
+
+- ✅ La CI GitHub compile et teste en Java 25 à chaque PR.
+- Ollama ne tourne pas dans la CI. Un test qui appelle vraiment le modèle porte `@Tag("ollama")` : la CI l'ignore, on le lance sur un PC ou sur la VM (voir `CONTRIBUTING.md`).
+- ❓ Outils et stratégie de test : à définir (GONFIANTINI).
+
+## Points ouverts
+
+- Règles de compatibilité entre composants
+- Version de React
+- Outils et stratégie de test
+- Noms des services backend, frontend et base dans Compose
+- Automatisation du déploiement (script ou CI)
+
+## Sources
+
+- [Spring AI, Ollama Chat](https://docs.spring.io/spring-ai/reference/2.1/api/chat/ollama-chat.html)
+- [Spring AI, Getting Started](https://docs.spring.io/spring-ai/reference/2.1/getting-started.html)
