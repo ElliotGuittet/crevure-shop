@@ -67,8 +67,19 @@ Le backend est une seule application : catalogue, règles de compatibilité et c
 | Système | Debian 13 (trixie) |
 | Ressources | 16 vCPU, 11 Gio de RAM, 2 Gio de swap, 41 Go libres |
 | GPU | aucun : Ollama tourne sur le processeur |
-| Réseau | sortie Internet par un proxy ✅ configuré pour Ollama |
+| Accès | SSH, uniquement depuis le réseau de l'école |
+| Réseau | sortie Internet par le proxy de l'école |
 | Ollama | ✅ dans le conteneur `ollama-config` uniquement, `ministral-3:3b` téléchargé dans le volume `ollama-data` |
+
+### Installation faite (16/12)
+
+1. Docker et Docker Compose v5 déjà présents ; `docker pull` passe le proxy.
+2. Dépôt cloné dans `~/crevure-shop`, `.env` créé : mot de passe de la base et proxy (le même que celui de l'ancien service Ollama).
+3. `docker compose up -d` : `postgres` et `ollama-config` sont « healthy ».
+4. Modèle téléchargé dans le conteneur : `docker compose exec ollama-config ollama pull ministral-3:3b`.
+5. Ollama installé hors Docker (premier test du modèle) désinstallé : tout passe par le conteneur.
+
+À faire : lancer `backend` et `frontend` (`docker compose --profile app up -d --build`), puis le déploiement automatique.
 
 Performances mesurées de `ministral-3:3b` sur la VM : **16,8 tokens/s** en génération, **149 tokens/s** en lecture du prompt, environ 30 s pour une réponse de 360 tokens. D'où le streaming et les réponses courtes conseillés plus bas.
 
