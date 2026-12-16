@@ -51,7 +51,7 @@ Debian 13 (trixie), 16 processeurs virtuels, 11 Gio de RAM, 2 Gio de swap, 41 Go
 | GONFIANTINI | Architecture : déploiement automatisé sur une VM, choix des technologies, responsable des tests |
 | HONG | Expert backend, recherche de nouvelles technologies |
 | GUITTET | Base de données (structure et remplissage) et frontend (React) |
-| POUR | Spring AI et backend |
+| POURRE | Spring AI et backend |
 | VASSET | Qualité de l'application et qualité du code (principes SOLID) |
 
 ## Rendu
