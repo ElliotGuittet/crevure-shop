@@ -29,11 +29,53 @@ Tout autre besoin est hors périmètre tant que le groupe ne l'a pas demandé.
 | Partie | Choix |
 |---|---|
 | Frontend | React |
-| Backend | Java 25, framework Spring |
+| Backend | Java 25, Spring Boot 4.2.0 (Web, Data JPA, Validation), Lombok |
 | Base de données | PostgreSQL |
 | IA | Spring AI, avec un Ollama local |
 | Modèle | `ministral-3:3b`, à confirmer par un test de vitesse sur la VM (solution de repli : `qwen3:4b`) |
 | Déploiement | Automatisé, sur une VM, avec Docker Compose |
+
+## Architecture
+
+```
+                 Navigateur du client
+                          │ HTTP
+                          ▼
+┌───────────── VM Debian 13, Docker Compose ─────────────┐
+│                                                        │
+│  ┌──────────────────┐  JSON   ┌─────────────────────┐  │
+│  │ Frontend React   │ ──────▶ │ Backend Spring Boot │  │
+│  │ frontend/        │ ◀────── │ backend/            │  │
+│  └──────────────────┘         └───┬─────────────┬───┘  │
+│                               SQL │  Spring AI  │      │
+│                                   ▼             ▼      │
+│                        ┌────────────┐  ┌────────────┐  │
+│                        │ PostgreSQL │  │ Ollama     │  │
+│                        │ composants │  │ ministral-3│  │
+│                        └────────────┘  └────────────┘  │
+└────────────────────────────────────────────────────────┘
+```
+
+Le backend est une seule application. Il contient le catalogue, les règles de compatibilité et le conseil IA.
+
+### Parcours d'une demande à l'IA
+
+1. Le client saisit un budget, ou une configuration commencée et le budget restant.
+2. Le backend cherche en base les pièces compatibles qui rentrent dans le budget, en Java classique.
+3. Il envoie au modèle la demande et cette courte liste de pièces réelles.
+4. Le modèle choisit parmi ces pièces et explique son choix.
+5. Le backend vérifie le résultat (pièces existantes, prix total, compatibilité) avant de le renvoyer au frontend.
+
+**Principe : le modèle choisit et explique, il ne calcule pas et n'invente ni pièce ni prix. La base fait foi.**
+
+### Routes de l'API (proposées, à valider par le groupe)
+
+| Route | Rôle |
+|---|---|
+| `GET /api/composants?type=cpu` | Liste des pièces d'un type |
+| `GET /api/composants/{id}` | Détail d'une pièce |
+| `POST /api/conseil/budget` | Besoin 1 : `{ "budget": 1000 }` |
+| `POST /api/conseil/completer` | Besoin 2 : `{ "budget": 400, "pieces": [1, 2] }` |
 
 ## Données
 
@@ -75,7 +117,7 @@ Le dépôt contient la configuration GitHub (CI, modèles, règles de contributi
 Ces points ne sont pas décidés. Ne les suppose pas : demande.
 
 - Règles de compatibilité entre composants
-- Versions de Spring et de React
+- Version de React
 - Outils et stratégie de test
 
 Quand un point est tranché, déplace-le dans la section correspondante.
