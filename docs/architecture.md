@@ -68,7 +68,7 @@ Le backend est une seule application : catalogue, règles de compatibilité et c
 | Ressources | 16 vCPU, 11 Gio de RAM, 2 Gio de swap, 41 Go libres |
 | GPU | aucun : Ollama tourne sur le processeur |
 | Réseau | sortie Internet par un proxy ✅ configuré pour Ollama |
-| Ollama | ✅ installé directement sur la VM (service systemd), `ministral-3:3b` téléchargé. Sert aux tests ; en production il passera dans le conteneur `ollama-config` |
+| Ollama | ✅ dans le conteneur `ollama-config` uniquement, `ministral-3:3b` téléchargé dans le volume `ollama-data` |
 
 Performances mesurées de `ministral-3:3b` sur la VM : **16,8 tokens/s** en génération, **149 tokens/s** en lecture du prompt, environ 30 s pour une réponse de 360 tokens. D'où le streaming et les réponses courtes conseillés plus bas.
 
@@ -193,7 +193,9 @@ Le conteneur `ollama-config` a son propre stockage : il faut y télécharger le 
 docker compose exec ollama-config ollama pull ministral-3:3b
 ```
 
-Le conteneur ne publie pas de port : il n'entre donc pas en conflit avec l'Ollama installé directement sur la VM (port 11434), qui reste utilisable pour les tests.
+Le conteneur ne publie pas de port. Pour tester le modèle sur la VM : `docker compose exec ollama-config ollama run ministral-3:3b "Bonjour"`.
+
+Le conteneur sort par le proxy pour télécharger le modèle. `0.0.0.0` doit rester dans `NO_PROXY`, sinon la vérification de santé part vers le proxy et le conteneur reste « unhealthy ».
 
 ### Appeler le modèle
 
