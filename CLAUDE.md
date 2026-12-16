@@ -101,14 +101,11 @@ Debian 13 (trixie), 16 processeurs virtuels, 11 Gio de RAM, 2 Gio de swap, 41 Go
 
 Une présentation orale et une démonstration, le vendredi 18 décembre 2026. Aucun autre livrable n'est demandé.
 
-## Règles de travail
+## Organisation
 
-- Git, branches, commits et pull requests : suis `CONTRIBUTING.md`. Personne ne pousse sur `master`.
-- **Suivi de l'avancement** : `docs/avancement.md` montre où en est chaque membre. À chaque avancée d'une tâche (début, PR ouverte, PR fusionnée), mets-le à jour dans la même PR, sans attendre qu'on te le demande : statut (🟢 fait, 🟡 en cours, ⚪ pas commencé), classe du nœud dans le schéma, compteur du tableau de bord et date de mise à jour. N'invente pas de tâche pour un autre membre : demande-lui.
-- **Documentation technique** : `docs/architecture.md` décrit l'architecture, les versions, Docker Compose et la configuration (dont Ollama). Mets-la à jour quand une de ces informations change.
 - Agile allégé : le projet est trop court pour appliquer toute la méthode.
 - Le groupe a carte blanche sur les outils et les moyens.
-- Tout est archivé, y compris les prompts, pour montrer le travail aux instructeurs. Ne supprime et n'écrase jamais un prompt archivé.
+- **Toutes les règles de l'équipe sont dans `CONTRIBUTING.md`** : Git, pull requests, relecture, suivi de l'avancement, documentation, archivage des prompts. Suis-les, y compris la mise à jour de `docs/avancement.md` sans attendre qu'on te le demande.
 
 ## État actuel
 
