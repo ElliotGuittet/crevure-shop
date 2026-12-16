@@ -7,7 +7,8 @@ COPY src src
 RUN set -e; \
     if [ -n "$HTTPS_PROXY" ]; then \
       hp="${HTTPS_PROXY#*://}"; hp="${hp%/}"; hp="${hp##*@}"; \
-      export MAVEN_OPTS="-Dhttps.proxyHost=${hp%:*} -Dhttps.proxyPort=${hp##*:} -Dhttp.proxyHost=${hp%:*} -Dhttp.proxyPort=${hp##*:}"; \
+      mkdir -p /root/.m2; \
+      printf '<settings><proxies><proxy><id>proxy</id><active>true</active><protocol>https</protocol><host>%s</host><port>%s</port></proxy></proxies></settings>' "${hp%:*}" "${hp##*:}" > /root/.m2/settings.xml; \
     fi; \
     mvn -B -q package -DskipTests
 
