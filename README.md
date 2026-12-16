@@ -52,3 +52,30 @@ Clonez le dépôt Git :
 git clone https://github.com/ElliotGuittet/crevure-shop.git
 cd crevure-shop
 ```
+## 2. Lancer l'application (Docker Desktop)
+
+Une seule fois :
+
+```powershell
+Copy-Item .env.example .env
+docker compose up -d
+docker compose exec ollama-config ollama pull ministral-3:3b
+```
+
+Ensuite, à chaque fois :
+
+```powershell
+docker compose --profile app up -d --build
+```
+
+L'application est sur http://localhost (l'API sur http://localhost:8080/api/composants).
+Pour tout arrêter : `docker compose --profile app down`.
+
+## 3. Développer
+
+Pour coder sans reconstruire les images, lancer seulement la base (`docker compose up -d postgres`), puis :
+
+- backend : `./mvnw spring-boot:run` dans `backend/` (JDK 25) ;
+- frontend : `npm install` puis `npm run dev` dans `frontend/` (Node 24), sur http://localhost:5173.
+
+Détails : `docs/architecture.md`. Règles de travail : `CONTRIBUTING.md`.
