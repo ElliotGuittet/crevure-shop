@@ -6,3 +6,6 @@ th { background: #222; color: #fff; }
 .prix { text-align: right; white-space: nowrap; }
 nav { display: flex; gap: 1rem; align-items: center; justify-content: center; margin: 1rem 0; }
 .erreur { color: #b00020; }
+.prompt form { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+.prompt input { flex: 1; padding: 0.5rem; }
+.reponse { background: #fff; padding: 0.75rem; white-space: pre-wrap; }
