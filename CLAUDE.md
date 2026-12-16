@@ -32,7 +32,7 @@ Tout autre besoin est hors périmètre tant que le groupe ne l'a pas demandé.
 | Backend | Java 25, Spring Boot 4.2.0 (Web, Data JPA, Validation), Lombok |
 | Base de données | PostgreSQL |
 | IA | Spring AI, avec un Ollama local |
-| Modèle | `ministral-3:3b`, à confirmer par un test de vitesse sur la VM (solution de repli : `qwen3:4b`) |
+| Modèle | `ministral-3:3b`, testé sur la VM : 16,8 tokens/s en génération, 149 tokens/s en lecture du prompt |
 | Déploiement | Automatisé, sur une VM, avec Docker Compose |
 
 ## Architecture
