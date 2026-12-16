@@ -78,8 +78,8 @@ Performances mesurées de `ministral-3:3b` sur la VM : **16,8 tokens/s** en gén
 
 | Service | Image | Rôle | Port vu depuis la VM | État |
 |---|---|---|---|---|
-| `postgres` | `pgvector/pgvector:pg17` (même image que la CI) | Base de données | `127.0.0.1:5432` | ✅ |
-| `ollama-config` | `ollama/ollama` | Ollama et le modèle | aucun (interne) | ✅ |
+| `postgres` | `pgvector/pgvector:pg17` (même image que la CI) | Base de données | `127.0.0.1:5432` (réglable : `POSTGRES_PORT`) | ✅ |
+| `ollama-config` | `ollama/ollama:0.40.22` | Ollama et le modèle | aucun (interne) | ✅ |
 | `backend` | construit depuis `backend/` | API Spring Boot | `8080` | 🔧 attend `backend/Dockerfile` |
 | `frontend` | construit depuis `frontend/` | React | `80` | 🔧 attend `frontend/Dockerfile` |
 

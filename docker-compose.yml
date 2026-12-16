@@ -14,12 +14,12 @@ services:
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copie .env.example en .env}
     volumes:
       - postgres-data:/var/lib/postgresql/data
     ports:
       # Seulement depuis la VM elle-même (outil SQL, débogage).
-      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 5s
@@ -27,7 +27,7 @@ services:
       retries: 10
 
   ollama-config:
-    image: ollama/ollama:latest
+    image: ollama/ollama:0.40.22
     restart: unless-stopped
     environment:
       # Le réseau de la VM sort par un proxy : nécessaire pour télécharger le modèle.
