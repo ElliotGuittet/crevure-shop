@@ -1,4 +1,3 @@
--- Provisoire : sera remplacé par le schéma de GUITTET.
 CREATE TABLE IF NOT EXISTS composant (
     id     BIGINT PRIMARY KEY,
     type   VARCHAR(50)  NOT NULL,

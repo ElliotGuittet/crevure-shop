@@ -1,5 +1,3 @@
--- Données FICTIVES, en attendant le vrai dataset de l'équipe.
--- ON CONFLICT : on peut redémarrer le backend sans créer de doublons.
 INSERT INTO composant (id, type, marque, nom, prix) VALUES
     (1,  'cpu',         'AMD',      'Ryzen 5 7600',              199.99),
     (2,  'cpu',         'AMD',      'Ryzen 7 7800X3D',           449.00),

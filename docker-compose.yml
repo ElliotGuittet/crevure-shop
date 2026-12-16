@@ -1,14 +1,5 @@
-# Crevure Shop : tout le projet sur la VM.
-#
-#   cp .env.example .env      # une fois, puis remplir .env
-#   docker compose up -d                  # base + Ollama
-#   docker compose --profile app up -d    # + backend et frontend (quand ils existent)
-#
-# Doc : docs/architecture.md, section « Docker Compose ».
-
 services:
   postgres:
-    # À garder identique à l'image de la CI (.github/workflows/ci.yml).
     image: pgvector/pgvector:pg17
     restart: unless-stopped
     environment:
@@ -18,7 +9,6 @@ services:
     volumes:
       - postgres-data:/var/lib/postgresql/data
     ports:
-      # Seulement depuis la VM elle-même (outil SQL, débogage).
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
@@ -30,16 +20,12 @@ services:
     image: ollama/ollama:0.40.22
     restart: unless-stopped
     environment:
-      # Le réseau de la VM sort par un proxy : nécessaire pour télécharger le modèle.
       HTTPS_PROXY: ${HTTPS_PROXY:-}
       HTTP_PROXY: ${HTTP_PROXY:-}
       NO_PROXY: localhost,127.0.0.1,postgres,backend,frontend,ollama-config
-      # Garde le modèle en mémoire : évite 5 s de chargement à chaque question.
       OLLAMA_KEEP_ALIVE: 24h
     volumes:
       - ollama-data:/root/.ollama
-    # Pas de port publié : le backend le joint par le réseau Compose,
-    # et le port 11434 de la VM est déjà pris par l'Ollama installé directement.
     healthcheck:
       test: ["CMD", "ollama", "list"]
       interval: 10s

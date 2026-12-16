@@ -18,7 +18,6 @@ public class ComposantController {
         this.repository = repository;
     }
 
-    /** Toutes les pièces, page par page : GET /api/composants?page=0&size=50 */
     @GetMapping
     public Page<Composant> lireTout(@PageableDefault(size = 50, sort = "id", direction = Sort.Direction.ASC) Pageable pageable) {
         return repository.findAll(pageable);

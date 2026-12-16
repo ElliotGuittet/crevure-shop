@@ -1,8 +1,6 @@
-# Étape 1 : compiler le jar
 FROM maven:3.9-eclipse-temurin-25 AS build
 WORKDIR /app
 
-# Proxy de l'école : Docker le passe en argument de build (voir docs/architecture.md).
 ARG HTTPS_PROXY
 COPY pom.xml .
 COPY src src
@@ -13,7 +11,6 @@ RUN set -e; \
     fi; \
     mvn -B -q package -DskipTests
 
-# Étape 2 : image légère qui lance le jar
 FROM eclipse-temurin:25-jre
 WORKDIR /app
 COPY --from=build /app/target/*.jar app.jar
