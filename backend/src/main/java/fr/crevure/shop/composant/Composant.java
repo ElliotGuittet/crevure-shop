@@ -10,10 +10,6 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 
-/**
- * Une pièce du catalogue.
- * Provisoire : la structure définitive vient du schéma de GUITTET.
- */
 @Entity
 @Table(name = "composant")
 @Getter
@@ -30,6 +26,5 @@ public class Composant {
 
     private String nom;
 
-    /** Prix en dollars, comme dans le dataset. Peut être vide. */
     private BigDecimal prix;
 }
