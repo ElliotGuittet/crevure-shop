@@ -1,6 +1,6 @@
 # Avancement du projet
 
-Mis à jour le 16/12/2026 à 16 h 30. Rendu : oral et démo le **vendredi 18/12/2026**.
+Mis à jour le 16/12/2026 à 18 h 30. Rendu : oral et démo le **vendredi 18/12/2026**.
 
 🟢 fait · 🟡 en cours · ⚪ pas commencé
 
@@ -8,7 +8,7 @@ Mis à jour le 16/12/2026 à 16 h 30. Rendu : oral et démo le **vendredi 18/12/
 
 | Membre | Rôle | Avancement | Fait |
 |---|---|---|:---:|
-| [GONFIANTINI](#gonfiantini) | Architecture, déploiement automatisé, tests | 🟢🟢🟢🟢🟢🟢🟢🟢🟡⚪⚪ | 8/11 |
+| [GONFIANTINI](#gonfiantini) | Architecture, déploiement automatisé, tests | 🟢🟢🟢🟢🟢🟢🟢🟢🟢🟡⚪⚪ | 9/12 |
 | [POURRE](#pourre) | Spring AI et backend | 🟢⚪ | 1/2 |
 | [HONG](#hong) | Backend, veille techno | 🟢⚪ | 1/2 |
 | [GUITTET](#guittet) | Base de données et frontend | 🟢⚪⚪⚪ | 1/4 |
@@ -31,10 +31,11 @@ flowchart TB
   G5["🟢 Tableau d'avancement"]:::fait
   G9["🟢 Documentation technique"]:::fait
   G10["🟢 Nettoyer CONTRIBUTING.md"]:::fait
-  G6["🟡 Docker Compose : backend, frontend, PostgreSQL"]:::encours
+  G6["🟢 Docker Compose : backend, frontend, PostgreSQL"]:::fait
+  G11["🟡 Pile readAll : back, front, données fictives"]:::encours
   G7["⚪ Déploiement automatisé sur la VM"]:::afaire
   G8["⚪ Outils et stratégie de test"]:::afaire
-  G0 ~~~ G1 ~~~ G2 ~~~ G3 ~~~ G4 ~~~ G5 ~~~ G9 ~~~ G10 ~~~ G6 ~~~ G7 ~~~ G8
+  G0 ~~~ G1 ~~~ G2 ~~~ G3 ~~~ G4 ~~~ G5 ~~~ G9 ~~~ G10 ~~~ G6 ~~~ G11 ~~~ G7 ~~~ G8
 ```
 
 | Statut | Tâche | Trace |
@@ -47,7 +48,8 @@ flowchart TB
 | 🟢 | Tableau d'avancement | PR #5 |
 | 🟢 | Documentation technique de l'architecture (`docs/architecture.md`) | PR #5 |
 | 🟢 | Nettoyer `CONTRIBUTING.md` : règles seulement, sans doublon avec `CLAUDE.md` (demande de POURRE) | PR #6 |
-| 🟡 | Docker Compose : PostgreSQL et Ollama prêts, backend et frontend attendent leur Dockerfile | PR en cours |
+| 🟢 | Docker Compose : PostgreSQL, Ollama, backend et frontend | PR #7 |
+| 🟡 | Pile readAll : backend `GET /api/composants`, page React, Dockerfiles, 15 pièces fictives en attendant le dataset | PR en cours |
 | ⚪ | Déploiement automatisé sur la VM |  |
 | ⚪ | Outils et stratégie de test |  |
 
