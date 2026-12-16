@@ -2,14 +2,14 @@
 
 ## À faire une fois, sur chaque PC
 
+Après avoir cloné le dépôt (voir `README.md`), dans son dossier :
+
 ```bash
-git clone https://github.com/ElliotGuittet/crevure-shop.git
-cd crevure-shop
 git config core.hooksPath .githooks
 git config pull.rebase true
 ```
 
-La troisième ligne arrête un push direct sur `master` dès ton PC, avec un message qui dit quoi faire. GitHub le refuse aussi, tant que le dépôt reste public.
+La première ligne arrête un push direct sur `master` dès ton PC, avec un message qui dit quoi faire. GitHub le refuse aussi, tant que le dépôt reste public.
 
 ## Les règles
 
@@ -84,17 +84,9 @@ Branche : `type/sujet-court`. Commit et titre de PR : `type(partie): description
 
 Le titre de la PR devient le message du commit sur `master` : soigne-le.
 
-## Qui s'occupe de quoi
+## Qui relit quoi
 
-Demande de préférence la relecture au responsable de la partie modifiée. S'il est l'auteur, prends le remplaçant.
-
-| Partie | Dossier | Responsable | Remplaçant |
-| --- | --- | --- | --- |
-| Données | `data/`, schéma SQL | À compléter | À compléter |
-| Moteur | `backend/` (règles, algorithme) | À compléter | À compléter |
-| IA | `backend/` (Spring AI) | À compléter | À compléter |
-| Front, demande | `frontend/` (prompt, pièces possédées) | À compléter | À compléter |
-| Front, résultat et intégration | `frontend/` (résultat, chat), `docker-compose.yml` | À compléter | À compléter |
+Demande de préférence la relecture au responsable de la partie modifiée. Les rôles sont dans `CLAUDE.md`, section « Équipe ». Si le responsable est l'auteur de la PR, demande à quelqu'un d'autre.
 
 ## Relire une PR
 
@@ -123,6 +115,12 @@ git push
 
 Si tu hésites, appelle l'auteur de l'autre modification avant de choisir.
 
+## Documentation et suivi
+
+- **Avancement** : `docs/avancement.md` montre où en est chaque membre. Mets ta partie à jour dans la PR de ta tâche : ⚪ → 🟡 quand tu commences, 🟡 → 🟢 à la fusion. Change aussi la classe du nœud dans le schéma (`afaire`, `encours`, `fait`), le compteur du tableau de bord et la date. Claude le fait sans qu'on le lui demande. Personne n'invente de tâche pour un autre membre.
+- **Documentation technique** : `docs/architecture.md` décrit l'architecture, les versions, Docker Compose et la configuration (dont Ollama). Mets-la à jour dans la PR qui change une de ces informations.
+- **Archivage** : tout est archivé, y compris les prompts, pour montrer le travail aux instructeurs. On ne supprime et on n'écrase jamais un prompt archivé.
+
 ## Les tests et Ollama
 
-Ollama ne tourne pas dans les vérifications GitHub. Un test qui appelle vraiment qwen3 doit porter `@Tag("ollama")` : il est alors ignoré par la CI et se lance sur ton PC.
+Ollama ne tourne pas dans les vérifications GitHub. Un test qui appelle vraiment le modèle doit porter `@Tag("ollama")` : il est alors ignoré par la CI et se lance sur ton PC.
