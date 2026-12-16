@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import Prompt from './Prompt'
 
 const TAILLE_PAGE = 50
 
@@ -32,6 +33,7 @@ export default function App() {
   return (
     <main>
       <h1>Crevure Shop</h1>
+      <Prompt />
       <p>{infos.totalElements} composants</p>
       <table>
         <thead>
