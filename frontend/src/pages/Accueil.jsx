@@ -48,7 +48,9 @@ export default function Accueil() {
       })
       navigate(`/config/${resultat.reference}`)
     } catch (err) {
-      setErreur(`L'IA n'a pas pu générer de configuration (${err.message}). Réessaie dans un instant.`)
+      setErreur(err.status === 400 && err.detail
+        ? err.detail
+        : `L'IA n'a pas pu générer de configuration (${err.message}). Réessaie dans un instant.`)
       setEnCours(false)
     }
   }

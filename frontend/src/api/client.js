@@ -6,8 +6,10 @@ const FORCER_MOCK = import.meta.env.VITE_MOCK === 'true'
 async function appeler(url, options) {
   const reponse = await fetch(url, options)
   if (!reponse.ok) {
-    const erreur = new Error(`Erreur ${reponse.status}`)
+    const probleme = await reponse.json().catch(() => null)
+    const erreur = new Error(probleme?.detail ?? `Erreur ${reponse.status}`)
     erreur.status = reponse.status
+    erreur.detail = probleme?.detail
     throw erreur
   }
   return reponse.json()
@@ -25,7 +27,6 @@ export async function listerComposants() {
   }
 }
 
-// Routes proposées dans CLAUDE.md, pas encore codées côté back.
 // Format de réponse proposé : { reference, budget, pieces: [ComposantDto + impose], prixTotal, explication }
 // `budget` = budget total de la config (en mode compléter : budget restant + prix des pièces imposées).
 export async function demanderConseil({ budget, pieces = [] }) {
