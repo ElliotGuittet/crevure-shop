@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { CATEGORIES } from '../api/categories'
-import { POLICES_TITRES, usePoliceTitres } from '../theme/usePoliceTitres'
 import { useTheme } from '../theme/useTheme'
 import Icone from './Icone'
 import styles from './Layout.module.css'
@@ -10,7 +9,6 @@ const classeLien = ({ isActive }) => `${styles.lien} ${isActive ? styles.actif :
 
 export default function Layout() {
   const [theme, basculerTheme] = useTheme()
-  const [police, setPolice] = usePoliceTitres()
   const [recherche, setRecherche] = useState('')
   const navigate = useNavigate()
 
@@ -22,12 +20,6 @@ export default function Layout() {
 
   return (
     <>
-      <div className={styles.essaiPolice}>
-        <label htmlFor="police-titres">Police des titres (essai)</label>
-        <select id="police-titres" value={police} onChange={(e) => setPolice(e.target.value)}>
-          {POLICES_TITRES.map((p) => <option key={p}>{p}</option>)}
-        </select>
-      </div>
       <header className={styles.entete}>
         <div className={styles.barre}>
           <Link to="/" className={styles.logo}>
