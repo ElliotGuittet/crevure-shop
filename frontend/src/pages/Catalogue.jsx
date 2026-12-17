@@ -1,17 +1,28 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { CATEGORIES } from '../api/categories'
 import { listerComposants } from '../api/client'
 import CarteComposant from '../components/CarteComposant'
+import Icone from '../components/Icone'
 import styles from './Catalogue.module.css'
 
 export default function Catalogue() {
   const [composants, setComposants] = useState(null)
   const [simule, setSimule] = useState(false)
-  const [categorie, setCategorie] = useState('')
-  const [recherche, setRecherche] = useState('')
+  const [parametres, setParametres] = useSearchParams()
   const [marque, setMarque] = useState('')
   const [tri, setTri] = useState('prix-asc')
   const [avecPrix, setAvecPrix] = useState(true)
+
+  const categorie = parametres.get('categorie') ?? ''
+  const recherche = parametres.get('q') ?? ''
+
+  function changerParametre(cle, valeur) {
+    const suivants = new URLSearchParams(parametres)
+    if (valeur) suivants.set(cle, valeur)
+    else suivants.delete(cle)
+    setParametres(suivants, { replace: true })
+  }
 
   useEffect(() => {
     listerComposants().then(({ composants, simule }) => {
@@ -43,26 +54,29 @@ export default function Catalogue() {
   return (
     <>
       <div className={styles.entete}>
-        <h1>Catalogue</h1>
-        <p>Toutes les pièces parmi lesquelles l'IA fait ses choix.</p>
+        <p className="surtitre">Catalogue</p>
+        <h1>{categorie || 'Toutes les pièces'}</h1>
+        <p>Les pièces parmi lesquelles le configurateur fait ses choix.</p>
       </div>
       {simule && (
-        <p className="bandeau-simule">⚠️ Backend injoignable : affichage des données fictives.</p>
+        <p className="bandeau-simule">Backend injoignable : affichage des données fictives.</p>
       )}
 
       <div className={styles.filtres}>
+        <label className={styles.masque} htmlFor="recherche-catalogue">Rechercher</label>
         <input
+          id="recherche-catalogue"
           className={styles.recherche}
           type="search"
           placeholder="Rechercher une pièce…"
           value={recherche}
-          onChange={(e) => setRecherche(e.target.value)}
+          onChange={(e) => changerParametre('q', e.target.value)}
         />
-        <select value={marque} onChange={(e) => setMarque(e.target.value)}>
+        <select value={marque} onChange={(e) => setMarque(e.target.value)} aria-label="Marque">
           <option value="">Toutes les marques</option>
           {marques.map((m) => <option key={m}>{m}</option>)}
         </select>
-        <select value={tri} onChange={(e) => setTri(e.target.value)}>
+        <select value={tri} onChange={(e) => setTri(e.target.value)} aria-label="Tri">
           <option value="prix-asc">Prix croissant</option>
           <option value="prix-desc">Prix décroissant</option>
           <option value="nom">Nom</option>
@@ -76,7 +90,7 @@ export default function Catalogue() {
       <div className={styles.puces}>
         <button
           className={`${styles.puce} ${!categorie ? styles.puceActive : ''}`}
-          onClick={() => setCategorie('')}
+          onClick={() => changerParametre('categorie', '')}
         >
           Tout
         </button>
@@ -84,9 +98,9 @@ export default function Catalogue() {
           <button
             key={cat.code}
             className={`${styles.puce} ${categorie === cat.libelle ? styles.puceActive : ''}`}
-            onClick={() => setCategorie(cat.libelle)}
+            onClick={() => changerParametre('categorie', cat.libelle)}
           >
-            {cat.icone} {cat.libelle}
+            <Icone nom={cat.code} taille={18} /> {cat.libelle}
           </button>
         ))}
       </div>
@@ -96,7 +110,7 @@ export default function Catalogue() {
       ) : (
         <>
           <p className={styles.compte}>{affiches.length} pièce(s)</p>
-          <div className={styles.grille}>
+          <div className={styles.liste}>
             {affiches.map((c) => <CarteComposant key={c.id} composant={c} />)}
           </div>
         </>

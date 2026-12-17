@@ -2,8 +2,15 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { CATEGORIES, ordreCategorie } from '../api/categories'
 import { lireConfiguration } from '../api/client'
+import CarteComposant from '../components/CarteComposant'
+import Icone from '../components/Icone'
 import { formaterPrix } from '../utils/format'
 import styles from './Resultat.module.css'
+
+function caracteristiques(piece) {
+  if (!piece.resume) return []
+  return piece.type === 'case' ? [piece.resume] : piece.resume.split(', ').filter(Boolean)
+}
 
 export default function Resultat() {
   const { reference } = useParams()
@@ -26,50 +33,39 @@ export default function Resultat() {
   const ratio = config.budget ? Math.min(config.prixTotal / config.budget, 1) : 0
   const depasse = config.budget && config.prixTotal > config.budget
 
-
   return (
     <>
       {config.simulee && (
         <p className="bandeau-simule">
-          ⚠️ Config simulée par le front : l'API de conseil du back n'est pas encore branchée.
+          Config simulée par le front : l'API de conseil du back n'est pas joignable.
         </p>
       )}
       <div className={styles.entete}>
         <div>
-          <h1>Ta config est prête 🎉</h1>
-          <p>{pieces.length} pièces · référence {reference.slice(0, 8)}</p>
+          <p className="surtitre">Configuration {reference.slice(0, 8)}</p>
+          <h1>Ta config est prête</h1>
+          <p>{pieces.length} pièces compatibles entre elles</p>
         </div>
-        <div className={styles.boutons}>
-          <Link to="/" className="btn">↻ Nouvelle config</Link>
-        </div>
+        <Link to="/" className="btn">Nouvelle config</Link>
       </div>
 
       <div className={styles.grille}>
-        <section className={`carte ${styles.liste}`}>
-          {pieces.map((p) => {
-            const cat = CATEGORIES.find((c) => c.libelle === p.categorie)
-            return (
-              <div key={p.id} className={styles.ligne}>
-                <div className={styles.icone}>{cat?.icone ?? '🔧'}</div>
-                <div>
-                  <div className={styles.cat}>
-                    {p.categorie}
-                    {p.impose && <span className="badge badge-accent">Ton choix</span>}
-                  </div>
-                  <div className={styles.nom}>{p.marque} {p.nom}</div>
-                </div>
-                <div className={styles.prix}>{formaterPrix(p.prix)}</div>
-              </div>
-            )
-          })}
+        <section className={styles.liste} aria-label="Pièces de la configuration">
+          {pieces.map((p) => (
+            <CarteComposant
+              key={p.id}
+              composant={p}
+              etiquette={p.impose ? 'Ton choix' : null}
+              badges={caracteristiques(p)}
+            />
+          ))}
           {manquantes.map((cat) => (
-            <div key={cat.code} className={`${styles.ligne} ${styles.manque}`}>
-              <div className={styles.icone}>{cat.icone}</div>
+            <div key={cat.code} className={styles.manque}>
+              <div className="vignette"><Icone nom={cat.code} taille={36} /></div>
               <div>
                 <div className={styles.cat}>{cat.libelle}</div>
-                <div className={styles.nom}>Aucune pièce dans le budget</div>
+                <div>Aucune pièce dans le budget</div>
               </div>
-              <div />
             </div>
           ))}
         </section>
@@ -77,7 +73,7 @@ export default function Resultat() {
         <aside className={styles.cote}>
           <div className={`carte ${styles.total}`}>
             <div className={styles.detailBudget}>Prix total</div>
-            <div className={`${styles.montant} texte-degrade`}>{formaterPrix(config.prixTotal)}</div>
+            <div className={`prix ${styles.montant}`}>{formaterPrix(config.prixTotal)}</div>
             {config.budget && (
               <>
                 <div className={styles.jauge}>
@@ -95,7 +91,7 @@ export default function Resultat() {
             )}
           </div>
           <div className={`carte ${styles.explication}`}>
-            <h3>💬 Le mot de l'IA</h3>
+            <h2>Le mot de l'IA</h2>
             <p>{config.explication}</p>
           </div>
         </aside>

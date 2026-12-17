@@ -19,15 +19,16 @@ export default function GenerationEnCours() {
 
   return (
     <div className={`carte ${styles.boite}`} role="status" aria-live="polite">
-      <div className={styles.anneau} />
+      <p className="surtitre">Montage en cours</p>
       <h2>On assemble ton PC…</h2>
+      <div className={styles.barre}><div className={styles.curseur} /></div>
       <ol className={styles.etapes}>
         {ETAPES.map((etape, i) => (
           <li
             key={etape}
             className={`${styles.etape} ${i < courante ? styles.faite : ''} ${i === courante ? styles.courante : ''}`}
           >
-            {i < courante ? '✓' : i === courante ? '›' : '·'} {etape}
+            <span className={styles.marque}>{i < courante ? 'OK' : i === courante ? '…' : '—'}</span> {etape}
           </li>
         ))}
       </ol>
