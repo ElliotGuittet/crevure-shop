@@ -97,10 +97,33 @@ jobs:
       - run: npm test --if-present
       - run: npm run build
 
+  docker:
+    name: Démarrage complet (Docker)
+    needs: detecter
+    if: needs.detecter.outputs.back == 'true' && needs.detecter.outputs.front == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: cp .env.example .env
+      - name: Construire les images et démarrer l'appli
+        run: docker compose -f docker-compose.yml -f .github/compose-ci.yml --profile app up -d --build postgres backend frontend
+      - name: Vérifier que l'appli répond
+        run: |
+          for i in $(seq 60); do
+            if curl -fs http://localhost/api/composants > reponse.json; then break; fi
+            sleep 2
+          done
+          jq -e '.page.totalElements > 0' reponse.json
+          curl -fs http://localhost/ > /dev/null
+      - name: Journaux en cas d'échec
+        if: failure()
+        run: docker compose -f docker-compose.yml -f .github/compose-ci.yml --profile app logs backend frontend
+
   # Un seul résultat à regarder : vert seulement si rien n'a échoué.
   ci:
     name: CI
-    needs: [detecter, back, front]
+    needs: [detecter, back, front, docker]
     if: always()
     runs-on: ubuntu-latest
     steps:
