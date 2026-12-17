@@ -50,7 +50,7 @@ class AffineurTest {
     }
 
     private Map<String, Piece> affiner(Consigne.Sens sens, long budget, Set<Long> imposes) {
-        return affineur.affiner(config, imposes, budget, new Consigne(CARTE_GRAPHIQUE, sens), catalogue);
+        return affineur.affiner(config, imposes, budget, new Consigne(CARTE_GRAPHIQUE, sens), catalogue, false);
     }
 
     private static Piece gpu(long id, String prix) {

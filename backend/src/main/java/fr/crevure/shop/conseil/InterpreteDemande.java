@@ -35,6 +35,7 @@ public class InterpreteDemande {
             « c'est trop cher » : TOUT, MOINS_CHER
             « je veux plus de RAM » : MEMOIRE, PLUS_PUISSANT
             « un processeur meilleur marché » : PROCESSEUR, MOINS_CHER
+            « mon budget augmente, je veux une meilleure carte graphique » : CARTE_GRAPHIQUE, PLUS_PUISSANT
             « tu peux la mettre en rose ? » : TOUT, INCOMPRIS
             « je la veux plus silencieuse » : TOUT, INCOMPRIS
             """;

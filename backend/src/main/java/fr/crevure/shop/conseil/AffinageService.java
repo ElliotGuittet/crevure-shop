@@ -12,6 +12,7 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.OptionalLong;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -32,20 +33,23 @@ public class AffinageService {
 
     public ConseilDto affiner(String reference, DemandeAffinage demande) {
         List<Piece> pieces = catalogue.pieces();
-        long budget = demande.budget().movePointRight(2).longValue();
+        long budgetActuel = demande.budget().movePointRight(2).longValue();
+        OptionalLong rallonge = Rallonge.nouveauBudget(demande.message(), budgetActuel);
+        long budget = rallonge.orElse(budgetActuel);
         Set<Long> imposes = Set.copyOf(demande.imposeesOuVide());
         Map<String, Piece> actuelle = relire(demande.pieces(), pieces);
 
         Consigne consigne = interprete.interpreter(reference, demande.message());
-        Map<String, Piece> nouvelle = affineur.affiner(actuelle, imposes, budget, consigne, pieces);
+        Map<String, Piece> nouvelle = affineur.affiner(actuelle, imposes, budget, consigne, pieces, rallonge.isPresent());
 
         List<Piece> triees = nouvelle.values().stream()
                 .sorted(Comparator.comparingInt(p -> Categories.TOUTES.indexOf(p.type())))
                 .toList();
-        return new ConseilDto(reference, demande.budget(),
+        String annonce = rallonge.isPresent() ? "Ton budget passe à %s €.\n".formatted(euros(budget)) : "";
+        return new ConseilDto(reference, BigDecimal.valueOf(budget, 2),
                 triees.stream().map(p -> PieceConseilDto.depuis(p, imposes.contains(p.id()))).toList(),
                 BigDecimal.valueOf(MoteurConfiguration.total(nouvelle), 2),
-                resumer(actuelle, nouvelle));
+                annonce + resumer(actuelle, nouvelle));
     }
 
     /** La configuration envoyée par le navigateur est revérifiée : la base fait foi. */
