@@ -57,6 +57,41 @@
   margin: 1.25rem 0 2rem;
 }
 
+.avis {
+  margin: 0 0 2rem;
+  padding: 1rem 1.25rem;
+  background: var(--surface-2);
+  border-left: 3px solid var(--accent);
+}
+
+.avis h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.1rem;
+}
+
+.avis p {
+  margin: 0;
+}
+
+.attente {
+  color: var(--texte-doux);
+  animation: clignote 1.4s ease-in-out infinite;
+}
+
+.note {
+  margin-top: 0.5rem !important;
+  font-size: 0.8rem;
+  color: var(--texte-doux);
+}
+
+@keyframes clignote {
+  50% { opacity: 0.4; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .attente { animation: none; }
+}
+
 .titreFiche {
   font-size: 1.35rem;
   padding-bottom: 0.5rem;

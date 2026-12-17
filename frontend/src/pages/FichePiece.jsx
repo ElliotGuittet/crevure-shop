@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { categorieParLibelle } from '../api/categories'
-import { lireComposant } from '../api/client'
+import { lireAvis, lireComposant } from '../api/client'
 import Icone from '../components/Icone'
 import { formaterPrix } from '../utils/format'
 import styles from './FichePiece.module.css'
@@ -11,9 +11,13 @@ export default function FichePiece() {
   const navigate = useNavigate()
   const [fiche, setFiche] = useState(null)
   const [erreur, setErreur] = useState(null)
+  const [avisRecu, setAvisRecu] = useState(null)
 
   useEffect(() => {
     let actif = true
+    lireAvis(id)
+      .then((resultat) => actif && setAvisRecu({ id, ...resultat }))
+      .catch(() => actif && setAvisRecu({ id, texte: null, ia: false }))
     lireComposant(id)
       .then((resultat) => actif && setFiche(resultat))
       .catch((err) => actif && setErreur(err.status === 404 ? 'Cette pièce n’existe pas.' : err.message))
@@ -34,6 +38,7 @@ export default function FichePiece() {
   if (!fiche) return <p>Chargement…</p>
 
   const { composant, caracteristiques } = fiche
+  const avis = avisRecu?.id === id ? avisRecu : null
   const code = composant.type ?? categorieParLibelle(composant.categorie)?.code
 
   return (
@@ -64,6 +69,13 @@ export default function FichePiece() {
               Ajouter à ma config
             </button>
             <button type="button" className="btn" onClick={() => navigate(-1)}>Retour</button>
+          </div>
+
+          <div className={styles.avis} aria-live="polite">
+            <h2>Le mot de l'IA</h2>
+            {avis === null && <p className={styles.attente}>L'IA rédige son avis…</p>}
+            {avis?.texte && <p>{avis.texte}</p>}
+            {avis && !avis.ia && <p className={styles.note}>L'IA n'a pas répondu à temps : résumé écrit par la boutique.</p>}
           </div>
 
           <h2 className={styles.titreFiche}>Caractéristiques</h2>

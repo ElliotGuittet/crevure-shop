@@ -35,6 +35,10 @@ export async function lireComposant(id) {
   return { composant, caracteristiques }
 }
 
+export function lireAvis(id) {
+  return appeler(`/api/composants/${id}/avis`)
+}
+
 // Format de réponse proposé : { reference, budget, pieces: [ComposantDto + impose], prixTotal, explication }
 // `budget` = budget total de la config (en mode compléter : budget restant + prix des pièces imposées).
 export async function demanderConseil({ budget, pieces = [] }) {

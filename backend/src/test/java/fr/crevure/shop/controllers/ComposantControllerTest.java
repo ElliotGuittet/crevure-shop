@@ -1,6 +1,7 @@
 package fr.crevure.shop.controllers;
 
 import fr.crevure.shop.dtos.assemblers.ComposantAssembler;
+import fr.crevure.shop.fiche.AvisComposant;
 import fr.crevure.shop.fiche.FicheComposant;
 import fr.crevure.shop.models.entities.Categorie;
 import fr.crevure.shop.models.entities.Composant;
@@ -41,6 +42,9 @@ class ComposantControllerTest {
 
     @MockitoBean
     private FicheComposant fiche;
+
+    @MockitoBean
+    private AvisComposant avis;
 
     @Test
     void renvoieLesComposantsPageParPage() throws Exception {

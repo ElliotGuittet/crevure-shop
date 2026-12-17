@@ -2,6 +2,8 @@ package fr.crevure.shop.controllers;
 
 import fr.crevure.shop.dtos.ComposantDto;
 import fr.crevure.shop.dtos.assemblers.ComposantAssembler;
+import fr.crevure.shop.fiche.AvisComposant;
+import fr.crevure.shop.fiche.AvisIa;
 import fr.crevure.shop.fiche.Caracteristique;
 import fr.crevure.shop.fiche.FicheComposant;
 import fr.crevure.shop.services.IServiceComposant;
@@ -26,6 +28,7 @@ public class ComposantController {
     private final IServiceComposant service;
     private final ComposantAssembler assembler;
     private final FicheComposant fiche;
+    private final AvisComposant avis;
 
     @GetMapping
     public Page<ComposantDto> lister(@RequestParam(required = false) String type,
@@ -43,6 +46,12 @@ public class ComposantController {
     @GetMapping("/{id}/caracteristiques")
     public List<Caracteristique> caracteristiques(@PathVariable Long id) {
         return fiche.caracteristiques(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Composant introuvable : " + id));
+    }
+
+    @GetMapping("/{id}/avis")
+    public AvisIa avis(@PathVariable Long id) {
+        return avis.avis(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Composant introuvable : " + id));
     }
 }
