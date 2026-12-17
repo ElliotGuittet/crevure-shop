@@ -23,6 +23,8 @@
 }
 
 .photo {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;
@@ -89,4 +91,13 @@
   font-size: 0.85rem;
   font-weight: 500;
   color: var(--texte-doux);
+}
+
+.nom a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.nom a:hover {
+  text-decoration: underline;
 }

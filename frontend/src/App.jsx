@@ -2,6 +2,7 @@ import { BrowserRouter, HashRouter, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import Accueil from './pages/Accueil'
 import Catalogue from './pages/Catalogue'
+import FichePiece from './pages/FichePiece'
 import Resultat from './pages/Resultat'
 import Prompt from './Prompt'
 
@@ -15,6 +16,7 @@ export default function App() {
         <Route element={<Layout />}>
           <Route index element={<Accueil />} />
           <Route path="catalogue" element={<Catalogue />} />
+          <Route path="composant/:id" element={<FichePiece />} />
           <Route path="config/:reference" element={<Resultat />} />
           {/* Barre de test Spring AI / Ollama (PR #11), gardée hors du menu. */}
           <Route path="test-ia" element={<Prompt />} />

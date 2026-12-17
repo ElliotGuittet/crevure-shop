@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { CATEGORIES, categorieParLibelle } from '../api/categories'
 import { demanderConseil, listerComposants } from '../api/client'
 import CarteComposant from '../components/CarteComposant'
@@ -17,10 +17,12 @@ function prixMedian(pieces) {
 
 export default function Accueil() {
   const navigate = useNavigate()
-  const [mode, setMode] = useState('budget')
+  const pieceAjoutee = useLocation().state?.ajouter
+  const codeAjoute = pieceAjoutee && categorieParLibelle(pieceAjoutee.categorie)?.code
+  const [mode, setMode] = useState(codeAjoute ? 'pieces' : 'budget')
   const [budget, setBudget] = useState(1000)
   const [composants, setComposants] = useState([])
-  const [choix, setChoix] = useState({})
+  const [choix, setChoix] = useState(codeAjoute ? { [codeAjoute]: String(pieceAjoutee.id) } : {})
   const [enCours, setEnCours] = useState(false)
   const [erreur, setErreur] = useState(null)
 

@@ -27,6 +27,14 @@ export async function listerComposants() {
   }
 }
 
+export async function lireComposant(id) {
+  const [composant, caracteristiques] = await Promise.all([
+    appeler(`/api/composants/${id}`),
+    appeler(`/api/composants/${id}/caracteristiques`),
+  ])
+  return { composant, caracteristiques }
+}
+
 // Format de réponse proposé : { reference, budget, pieces: [ComposantDto + impose], prixTotal, explication }
 // `budget` = budget total de la config (en mode compléter : budget restant + prix des pièces imposées).
 export async function demanderConseil({ budget, pieces = [] }) {
