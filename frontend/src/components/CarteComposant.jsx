@@ -6,19 +6,21 @@ import styles from './CarteComposant.module.css'
 export default function CarteComposant({ composant, badges = [], etiquette = null, action = null }) {
   const code = composant.type ?? categorieParLibelle(composant.categorie)?.code
   return (
-    <article className={styles.ligne}>
-      <div className="vignette"><Icone nom={code} taille={36} /></div>
+    <article className={styles.tuile}>
+      <div className={styles.visuel}>
+        <Icone nom={code} taille={48} />
+        {etiquette && <span className={`badge badge-accent ${styles.etiquette}`}>{etiquette}</span>}
+      </div>
       <div className={styles.infos}>
         <div className={styles.cat}>{composant.categorie} · {composant.marque}</div>
-        <h3 className={styles.nom}>{composant.nom}</h3>
-        {(etiquette || badges.length > 0) && (
+        <h3 className={styles.nom} title={composant.nom}>{composant.nom}</h3>
+        {badges.length > 0 && (
           <div className={styles.badges}>
-            {etiquette && <span className="badge badge-accent">{etiquette}</span>}
             {badges.map((b) => <span key={b} className="badge">{b}</span>)}
           </div>
         )}
       </div>
-      <div className={styles.droite}>
+      <div className={styles.pied}>
         <span className={`prix ${styles.prix} ${composant.prix == null ? styles.indispo : ''}`}>
           {formaterPrix(composant.prix)}
         </span>

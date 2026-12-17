@@ -1,56 +1,83 @@
-.ligne {
+.tuile {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem 1.1rem;
-  padding: 0.85rem 1rem;
+  flex-direction: column;
+  min-width: 0;
   background: var(--surface);
   border: 1px solid var(--bordure);
   border-radius: var(--rayon);
 }
 
-.ligne:hover {
+.tuile:hover {
   border-color: var(--accent);
 }
 
+.visuel {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+  background: var(--fond);
+  border-bottom: 1px solid var(--bordure);
+  color: var(--texte-doux);
+}
+
+.etiquette {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  background: var(--surface);
+}
+
 .infos {
-  flex: 1 1 220px;
-  min-width: 0;
+  flex: 1;
+  padding: 0.7rem 0.85rem 0;
 }
 
 .cat {
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   color: var(--texte-doux);
 }
 
 .nom {
-  margin: 0.1rem 0 0;
+  margin: 0.15rem 0 0;
   font-family: var(--police-texte);
-  font-size: 1.05rem;
+  font-size: 0.95rem;
   font-weight: 600;
   line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .badges {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem;
-  margin-top: 0.4rem;
+  gap: 0.3rem;
+  margin-top: 0.45rem;
 }
 
-.droite {
+.pied {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 1rem;
-  margin-left: auto;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.7rem 0.85rem 0.85rem;
 }
 
 .prix {
-  font-size: 1.35rem;
+  font-size: 1.2rem;
+}
+
+.pied :global(.btn) {
+  min-height: 38px;
+  padding: 0 0.75rem;
+  font-size: 0.9rem;
 }
 
 .indispo {
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   font-weight: 500;
   color: var(--texte-doux);
 }

@@ -50,7 +50,7 @@ export default function Resultat() {
       </div>
 
       <div className={styles.grille}>
-        <section className={styles.liste} aria-label="Pièces de la configuration">
+        <section className="grille-produits" aria-label="Pièces de la configuration">
           {pieces.map((p) => (
             <CarteComposant
               key={p.id}

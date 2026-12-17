@@ -207,7 +207,7 @@ export default function Accueil() {
           </div>
           <Link to="/catalogue">Tout voir</Link>
         </div>
-        <div className={styles.liste}>
+        <div className="grille-produits">
           {selection.map((c) => {
             const dejaAjoutee = piecesChoisies.includes(c.id)
             return (

@@ -110,7 +110,7 @@ export default function Catalogue() {
       ) : (
         <>
           <p className={styles.compte}>{affiches.length} pièce(s)</p>
-          <div className={styles.liste}>
+          <div className="grille-produits">
             {affiches.map((c) => <CarteComposant key={c.id} composant={c} />)}
           </div>
         </>
