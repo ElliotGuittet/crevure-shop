@@ -2,8 +2,6 @@ import { useState } from 'react'
 import { affinerConfiguration } from '../api/client'
 import styles from './Affinage.module.css'
 
-const EXEMPLES = ['Moins cher', 'Une meilleure carte graphique']
-
 export default function Affinage({ config, onChange }) {
   const [message, setMessage] = useState('')
   const [echanges, setEchanges] = useState([])
@@ -27,6 +25,7 @@ export default function Affinage({ config, onChange }) {
   return (
     <div className={`carte ${styles.affinage}`}>
       <h2>Affiner ma config</h2>
+      <p className={styles.aide}>Dis ce que tu veux changer : moins cher, une meilleure carte graphique, 200 € de plus…</p>
       <ul className={styles.echanges} aria-live="polite">
         {echanges.map((e, i) => (
           <li key={i}>
@@ -35,13 +34,6 @@ export default function Affinage({ config, onChange }) {
           </li>
         ))}
       </ul>
-      <div className={styles.exemples}>
-        {EXEMPLES.map((exemple) => (
-          <button key={exemple} type="button" className="btn" disabled={enCours} onClick={() => envoyer(exemple)}>
-            {exemple}
-          </button>
-        ))}
-      </div>
       <form
         className={styles.saisie}
         onSubmit={(e) => {
@@ -51,7 +43,7 @@ export default function Affinage({ config, onChange }) {
       >
         <input
           aria-label="Ce que tu veux changer"
-          placeholder="Ex. : encore moins cher"
+          placeholder="Ex. : moins cher"
           maxLength={200}
           value={message}
           onChange={(e) => setMessage(e.target.value)}

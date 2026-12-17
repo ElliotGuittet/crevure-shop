@@ -27,13 +27,6 @@
   color: var(--erreur);
 }
 
-.exemples {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-bottom: 0.75rem;
-}
-
 .saisie {
   display: flex;
   gap: 0.5rem;
@@ -42,4 +35,10 @@
 .saisie input {
   flex: 1;
   min-width: 0;
+}
+
+.aide {
+  margin: 0 0 0.75rem;
+  font-size: 0.9rem;
+  color: var(--texte-doux);
 }
