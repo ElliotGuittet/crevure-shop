@@ -1,0 +1,57 @@
+import { COMPOSANTS_FICTIFS, conseilFictif } from './mock'
+
+// VITE_MOCK=true force les données fictives (pratique sans backend).
+const FORCER_MOCK = import.meta.env.VITE_MOCK === 'true'
+
+async function appeler(url, options) {
+  const reponse = await fetch(url, options)
+  if (!reponse.ok) {
+    const erreur = new Error(`Erreur ${reponse.status}`)
+    erreur.status = reponse.status
+    throw erreur
+  }
+  return reponse.json()
+}
+
+// Le back renvoie une page Spring : { content, page: { totalElements, ... } }.
+// On récupère tout d'un coup pour filtrer côté front, en attendant `?type=`.
+export async function listerComposants() {
+  if (FORCER_MOCK) return { composants: COMPOSANTS_FICTIFS, simule: true }
+  try {
+    const donnees = await appeler('/api/composants?size=2000')
+    return { composants: donnees.content, simule: false }
+  } catch {
+    return { composants: COMPOSANTS_FICTIFS, simule: true }
+  }
+}
+
+// Routes proposées dans CLAUDE.md, pas encore codées côté back.
+// Format de réponse proposé : { reference, budget, pieces: [ComposantDto + impose], prixTotal, explication }
+export async function demanderConseil({ budget, pieces = [] }) {
+  const corps = pieces.length ? { budget, pieces } : { budget }
+  const url = pieces.length ? '/api/conseil/completer' : '/api/conseil/budget'
+  let resultat
+  if (FORCER_MOCK) {
+    resultat = await conseilFictif(corps)
+  } else {
+    try {
+      resultat = await appeler(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(corps),
+      })
+    } catch (e) {
+      if (e.status && e.status !== 404 && e.status !== 405) throw e
+      resultat = await conseilFictif(corps)
+    }
+  }
+  resultat.reference ??= crypto.randomUUID()
+  sessionStorage.setItem(`config-${resultat.reference}`, JSON.stringify(resultat))
+  return resultat
+}
+
+// Pas encore de route pour relire une config : on la garde dans le navigateur.
+export function lireConfiguration(reference) {
+  const brut = sessionStorage.getItem(`config-${reference}`)
+  return brut ? JSON.parse(brut) : null
+}
