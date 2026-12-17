@@ -55,4 +55,25 @@ class ComposantControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].type").value("cpu"));
     }
+
+    @Test
+    void renvoieLeDetailDUnComposant() throws Exception {
+        var processeur = new Categorie((short) 1, "cpu", "Processeur", true, (short) 1);
+        var cpu = new Composant(1L, processeur, "Ryzen 5 7600", "AMD", new BigDecimal("199.99"), true);
+        when(service.lire(1L)).thenReturn(ComposantDto.depuis(cpu));
+
+        mockMvc.perform(get("/api/composants/1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.nom").value("Ryzen 5 7600"))
+                .andExpect(jsonPath("$.type").value("cpu"));
+    }
+
+    @Test
+    void renvoie404SiLeComposantEstIntrouvable() throws Exception {
+        when(service.lire(99L)).thenThrow(new ComposantIntrouvableException(99L));
+
+        mockMvc.perform(get("/api/composants/99"))
+                .andExpect(status().isNotFound());
+    }
 }

@@ -21,4 +21,10 @@ public class ComposantService {
                 : repository.findByActifTrueAndPrixIsNotNullAndCategorieCode(type, pageable);
         return composants.map(ComposantDto::depuis);
     }
+
+    public ComposantDto lire(Long id) {
+        return repository.findByIdAndActifTrueAndPrixIsNotNull(id)
+                .map(ComposantDto::depuis)
+                .orElseThrow(() -> new ComposantIntrouvableException(id));
+    }
 }
