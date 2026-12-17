@@ -19,7 +19,7 @@ public class ComposantController {
     }
 
     @GetMapping
-    public Page<Composant> lireTout(@PageableDefault(size = 50, sort = "id", direction = Sort.Direction.ASC) Pageable pageable) {
-        return repository.findAll(pageable);
+    public Page<ComposantDto> lireTout(@PageableDefault(size = 50, sort = "id", direction = Sort.Direction.ASC) Pageable pageable) {
+        return repository.findAll(pageable).map(ComposantDto::depuis);
     }
 }

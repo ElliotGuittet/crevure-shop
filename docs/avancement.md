@@ -1,6 +1,6 @@
 # Avancement du projet
 
-Mis à jour le 16/12/2026 à 20 h 30. Rendu : oral et démo le **vendredi 18/12/2026**.
+Mis à jour le 17/12/2026 à 8 h 15. Rendu : oral et démo le **vendredi 18/12/2026**.
 
 🟢 fait · 🟡 en cours · ⚪ pas commencé
 
@@ -8,10 +8,10 @@ Mis à jour le 16/12/2026 à 20 h 30. Rendu : oral et démo le **vendredi 18/12/
 
 | Membre | Rôle | Avancement | Fait |
 |---|---|---|:---:|
-| [GONFIANTINI](#gonfiantini) | Architecture, déploiement automatisé, tests | 🟢🟢🟢🟢🟢🟢🟢🟢🟢🟢🟢🟢🟡⚪ | 12/14 |
+| [GONFIANTINI](#gonfiantini) | Architecture, déploiement automatisé, tests | 🟢🟢🟢🟢🟢🟢🟢🟢🟢🟢🟢🟢🟢🟡⚪ | 13/15 |
 | [POURRE](#pourre) | Spring AI et backend | 🟢⚪ | 1/2 |
 | [HONG](#hong) | Backend, veille techno | 🟢⚪ | 1/2 |
-| [GUITTET](#guittet) | Base de données et frontend | 🟢⚪⚪⚪ | 1/4 |
+| [GUITTET](#guittet) | Base de données et frontend | 🟢🟢⚪⚪ | 2/4 |
 | [VASSET](#vasset) | Qualité du code, principes SOLID | ⚪ | 0/1 |
 
 ## GONFIANTINI
@@ -35,9 +35,10 @@ flowchart TB
   G11["🟢 Pile readAll : back, front, données fictives"]:::fait
   G12["🟢 Installer la pile sur la VM"]:::fait
   G7["🟢 Déploiement automatisé sur la VM"]:::fait
-  G13["🟡 Barre de prompt pour tester Spring AI et Ollama"]:::encours
+  G13["🟢 Barre de prompt pour tester Spring AI et Ollama"]:::fait
+  G14["🟡 Brancher le back sur le schéma de GUITTET avec Flyway"]:::encours
   G8["⚪ Outils et stratégie de test"]:::afaire
-  G0 ~~~ G1 ~~~ G2 ~~~ G3 ~~~ G4 ~~~ G5 ~~~ G9 ~~~ G10 ~~~ G6 ~~~ G11 ~~~ G12 ~~~ G7 ~~~ G13 ~~~ G8
+  G0 ~~~ G1 ~~~ G2 ~~~ G3 ~~~ G4 ~~~ G5 ~~~ G9 ~~~ G10 ~~~ G6 ~~~ G11 ~~~ G12 ~~~ G7 ~~~ G13 ~~~ G14 ~~~ G8
 ```
 
 | Statut | Tâche | Trace |
@@ -54,7 +55,8 @@ flowchart TB
 | 🟢 | Pile readAll : backend `GET /api/composants`, page React, Dockerfiles, 15 pièces fictives en attendant le dataset | PR #8 |
 | 🟢 | Installer la pile sur la VM : base, Ollama, back et front tournent | PR #9 |
 | 🟢 | Déploiement automatisé sur la VM : timer systemd qui redéploie quand master change | PR #10 |
-| 🟡 | Barre de prompt pour tester Spring AI et Ollama de bout en bout | PR en cours |
+| 🟢 | Barre de prompt pour tester Spring AI et Ollama de bout en bout | PR #11 |
+| 🟡 | Brancher le back sur le schéma de GUITTET avec Flyway | PR en cours |
 | ⚪ | Outils et stratégie de test |  |
 
 ## POURRE
@@ -105,7 +107,7 @@ flowchart TB
   classDef encours fill:#fff3c4,stroke:#f9a825,color:#6d4c00
   classDef afaire fill:#eeeeee,stroke:#9e9e9e,color:#424242
   G0["🟢 Création du dépôt"]:::fait
-  G1["⚪ Structure de la base PostgreSQL"]:::afaire
+  G1["🟢 Structure de la base PostgreSQL"]:::fait
   G2["⚪ Import du dataset pc-part-dataset"]:::afaire
   G3["⚪ Frontend React"]:::afaire
   G0 ~~~ G1 ~~~ G2 ~~~ G3
@@ -114,7 +116,7 @@ flowchart TB
 | Statut | Tâche | Trace |
 |:---:|---|---|
 | 🟢 | Création du dépôt | commit initial |
-| ⚪ | Structure de la base PostgreSQL |  |
+| 🟢 | Structure de la base PostgreSQL | V1__schema_initial.sql |
 | ⚪ | Import du dataset pc-part-dataset |  |
 | ⚪ | Frontend React |  |
 
