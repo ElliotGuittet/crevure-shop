@@ -1,0 +1,134 @@
+.entete {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.entete p {
+  margin: 0;
+  color: var(--texte-doux);
+}
+
+.grille {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+@media (max-width: 820px) {
+  .grille {
+    grid-template-columns: 1fr;
+  }
+}
+
+.liste {
+  padding: 0.5rem 0;
+}
+
+.ligne {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr auto;
+  gap: 0.85rem;
+  align-items: center;
+  padding: 0.85rem 1.25rem;
+  border-bottom: 1px solid var(--bordure);
+}
+
+.ligne:last-child {
+  border-bottom: none;
+}
+
+.icone {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 10px;
+  background: var(--surface-2);
+  display: grid;
+  place-items: center;
+  font-size: 1.2rem;
+}
+
+.cat {
+  font-size: 0.8rem;
+  color: var(--texte-doux);
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.nom {
+  font-weight: 600;
+}
+
+.prix {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.manque {
+  color: var(--alerte);
+}
+
+.cote {
+  display: grid;
+  gap: 1.25rem;
+  position: sticky;
+  top: 5rem;
+}
+
+.total {
+  padding: 1.4rem;
+}
+
+.montant {
+  font-size: 2.2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.jauge {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+  margin: 0.85rem 0 0.4rem;
+}
+
+.remplissage {
+  height: 100%;
+  background: var(--degrade);
+  border-radius: inherit;
+}
+
+.depasse {
+  background: var(--erreur);
+}
+
+.detailBudget {
+  font-size: 0.85rem;
+  color: var(--texte-doux);
+}
+
+.explication {
+  padding: 1.4rem;
+}
+
+.explication p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.boutons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.vide {
+  text-align: center;
+  padding: 3rem 1rem;
+}
