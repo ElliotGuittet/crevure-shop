@@ -1,5 +1,6 @@
-package fr.crevure.shop.composant;
+package fr.crevure.shop.services;
 
+import fr.crevure.shop.models.entities.Composant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -9,7 +10,6 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * Teste le service sur la vraie base PostgreSQL (Flyway crée le schéma).
@@ -17,7 +17,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  */
 @SpringBootTest
 @Transactional
-class ComposantServiceTest {
+class ServiceComposantTest {
 
     private static final long ID_VALIDE = 900_001L;
     private static final long ID_SANS_PRIX = 900_002L;
@@ -25,7 +25,7 @@ class ComposantServiceTest {
     private static final long ID_AUTRE_TYPE = 900_004L;
 
     @Autowired
-    private ComposantService service;
+    private IServiceComposant service;
 
     @Autowired
     private JdbcClient jdbc;
@@ -40,7 +40,7 @@ class ComposantServiceTest {
 
     @Test
     void listeLesComposantsPageParPage() {
-        var page = service.lister(null, PageRequest.of(0, 2));
+        var page = service.listerProposables(null, PageRequest.of(0, 2));
 
         assertThat(page.getContent()).hasSize(2);
         assertThat(page.getTotalElements()).isGreaterThan(2);
@@ -48,37 +48,37 @@ class ComposantServiceTest {
 
     @Test
     void filtreParType() {
-        var page = service.lister("memory", PageRequest.of(0, 100));
+        var page = service.listerProposables("memory", PageRequest.of(0, 100));
 
-        assertThat(page.getContent()).isNotEmpty().allMatch(c -> c.type().equals("memory"));
-        assertThat(page.getContent()).extracting(ComposantDto::id).contains(ID_AUTRE_TYPE);
+        assertThat(page.getContent()).isNotEmpty().allMatch(c -> c.getCategorie().getCode().equals("memory"));
+        assertThat(page.getContent()).extracting(Composant::getId).contains(ID_AUTRE_TYPE);
     }
 
     @Test
     void unTypeInconnuDonneUnePageVide() {
-        assertThat(service.lister("inconnu", PageRequest.of(0, 10)).getContent()).isEmpty();
+        assertThat(service.listerProposables("inconnu", PageRequest.of(0, 10)).getContent()).isEmpty();
     }
 
     @Test
     void ecarteLesComposantsSansPrixOuInactifs() {
-        var ids = service.lister("cpu", PageRequest.of(0, 100)).getContent().stream()
-                .map(ComposantDto::id).toList();
+        var ids = service.listerProposables("cpu", PageRequest.of(0, 100)).getContent().stream()
+                .map(Composant::getId).toList();
 
         assertThat(ids).contains(ID_VALIDE).doesNotContain(ID_SANS_PRIX, ID_INACTIF);
     }
 
     @Test
     void renvoieLeDetailDUnComposantValide() {
-        var composant = service.lire(ID_VALIDE);
+        var composant = service.trouverProposable(ID_VALIDE).orElseThrow();
 
-        assertThat(composant.nom()).isEqualTo("Pièce de test valide");
-        assertThat(composant.type()).isEqualTo("cpu");
+        assertThat(composant.getNom()).isEqualTo("Pièce de test valide");
+        assertThat(composant.getCategorie().getCode()).isEqualTo("cpu");
     }
 
     @Test
     void refuseLeDetailDUnComposantIntrouvableSansPrixOuInactif() {
         for (long id : new long[] {1_000_000L, ID_SANS_PRIX, ID_INACTIF}) {
-            assertThatThrownBy(() -> service.lire(id)).isInstanceOf(ComposantIntrouvableException.class);
+            assertThat(service.trouverProposable(id)).isEmpty();
         }
     }
 
