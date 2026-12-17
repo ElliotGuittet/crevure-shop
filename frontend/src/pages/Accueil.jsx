@@ -84,10 +84,10 @@ export default function Accueil() {
           <div className={styles.tete}>
             <p className="surtitre">Configurateur assisté</p>
             <h1 className={styles.titre}>Ton PC, monté pièce par pièce</h1>
-            <p className={styles.intro}>
+            {mode === 'budget' && <p className={styles.intro}>
               Donne un budget ou les pièces que tu as déjà. On complète avec des pièces du catalogue,
               compatibles entre elles, et l'IA t'explique ses choix.
-            </p>
+            </p>}
           </div>
 
           <div className={styles.onglets} role="tablist">
@@ -141,22 +141,36 @@ export default function Accueil() {
 
             {mode === 'pieces' && (
               <div className={styles.pieces}>
-                {CATEGORIES.map((cat) => (
-                  <label key={cat.code} className={styles.piece}>
-                    <span><Icone nom={cat.code} taille={16} /> {cat.libelle}</span>
-                    <select
-                      value={choix[cat.code] ?? ''}
-                      onChange={(e) => setChoix({ ...choix, [cat.code]: e.target.value })}
-                    >
-                      <option value="">L'IA choisit</option>
-                      {(parCategorie[cat.libelle] ?? []).map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.nom} · {formaterPrix(c.prix)}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                ))}
+                {CATEGORIES.map((cat) => {
+                  const choisie = composants.find((c) => String(c.id) === choix[cat.code])
+                  return (
+                    <div key={cat.code} className={`${styles.piece} ${choisie ? styles.pieceChoisie : ''}`}>
+                      <div className={`vignette ${styles.pieceVisuel}`}>
+                        {choisie?.imageUrl
+                          ? <img src={choisie.imageUrl} alt="" className={styles.miniature} />
+                          : <Icone nom={cat.code} taille={18} />}
+                      </div>
+                      <label className={styles.pieceChamp}>
+                        <span>{cat.libelle}</span>
+                        <select
+                          value={choix[cat.code] ?? ''}
+                          onChange={(e) => setChoix({ ...choix, [cat.code]: e.target.value })}
+                        >
+                          <option value="">L'IA choisit</option>
+                          {(parCategorie[cat.libelle] ?? []).map((c) => (
+                            <option key={c.id} value={c.id}>
+                              {c.nom} · {formaterPrix(c.prix)}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    </div>
+                  )
+                })}
+                <div className={styles.depense}>
+                  <span>Déjà dépensé · {detailChoisies.length} pièce(s)</span>
+                  <span className="prix">{formaterPrix(totalImpose)}</span>
+                </div>
               </div>
             )}
 
@@ -165,44 +179,16 @@ export default function Accueil() {
             <button className={`btn btn-principal ${styles.generer}`} disabled={!peutEnvoyer}>
               Générer ma configuration
             </button>
+            {mode === 'budget' && (
             <ul className={styles.garanties}>
               <li>Uniquement des pièces réelles du catalogue</li>
               <li>Compatibilité et total vérifiés par la boutique</li>
               <li>Chaque choix expliqué en français</li>
             </ul>
+            )}
           </div>
         </form>
 
-        {mode === 'pieces' && (
-          <section className={`carte ${styles.choisies}`} aria-label="Pièces déjà choisies">
-            <div className={styles.choisiesTete}>
-              <h2>Pièces déjà choisies</h2>
-              <span className={styles.compte}>{detailChoisies.length} pièce(s)</span>
-            </div>
-            {detailChoisies.length === 0 ? (
-              <p className={styles.vide}>Choisis au moins une pièce : on complète le reste.</p>
-            ) : (
-              detailChoisies.map((c) => (
-                <div key={c.id} className={styles.choisie}>
-                  <div className="vignette">
-                    {c.imageUrl
-                      ? <img src={c.imageUrl} alt="" className={styles.miniature} />
-                      : <Icone nom={c.type ?? categorieParLibelle(c.categorie)?.code} taille={28} />}
-                  </div>
-                  <div className={styles.choisieInfos}>
-                    <div className={styles.choisieNom}>{c.nom}</div>
-                    <div className={styles.choisieCat}>{c.categorie} · {c.marque}</div>
-                  </div>
-                  <span className="prix">{formaterPrix(c.prix)}</span>
-                </div>
-              ))
-            )}
-            <div className={styles.choisiesTotal}>
-              <span>Déjà dépensé</span>
-              <span className="prix">{formaterPrix(totalImpose)}</span>
-            </div>
-          </section>
-        )}
       </aside>
 
       <section className={styles.catalogue}>

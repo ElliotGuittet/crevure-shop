@@ -1,9 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { CATEGORIES } from '../api/categories'
 import { listerComposants } from '../api/client'
 import CarteComposant from '../components/CarteComposant'
-import Icone from '../components/Icone'
 import styles from './Catalogue.module.css'
 
 export default function Catalogue() {
@@ -85,24 +83,6 @@ export default function Catalogue() {
           <input type="checkbox" checked={avecPrix} onChange={(e) => setAvecPrix(e.target.checked)} />
           Avec prix seulement
         </label>
-      </div>
-
-      <div className={styles.puces}>
-        <button
-          className={`${styles.puce} ${!categorie ? styles.puceActive : ''}`}
-          onClick={() => changerParametre('categorie', '')}
-        >
-          Tout
-        </button>
-        {CATEGORIES.map((cat) => (
-          <button
-            key={cat.code}
-            className={`${styles.puce} ${categorie === cat.libelle ? styles.puceActive : ''}`}
-            onClick={() => changerParametre('categorie', cat.libelle)}
-          >
-            <Icone nom={cat.code} taille={18} /> {cat.libelle}
-          </button>
-        ))}
       </div>
 
       {composants == null ? (

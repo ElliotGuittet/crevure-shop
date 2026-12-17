@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { CATEGORIES } from '../api/categories'
 import { useTheme } from '../theme/useTheme'
 import Icone from './Icone'
@@ -11,6 +11,11 @@ export default function Layout() {
   const [theme, basculerTheme] = useTheme()
   const [recherche, setRecherche] = useState('')
   const navigate = useNavigate()
+  const surCatalogue = useLocation().pathname === '/catalogue'
+  const [parametres] = useSearchParams()
+  const categorieActive = surCatalogue ? parametres.get('categorie') ?? '' : null
+  const classeCategorie = (libelle) =>
+    `${styles.categorie} ${categorieActive === libelle ? styles.categorieActive : ''}`
 
   function chercher(e) {
     e.preventDefault()
@@ -46,8 +51,14 @@ export default function Layout() {
         </div>
         <nav className={styles.categories} aria-label="Catégories">
           <div className={styles.categoriesDefilent}>
+            <Link to="/catalogue" className={classeCategorie('')}>Tout</Link>
             {CATEGORIES.map((cat) => (
-              <Link key={cat.code} to={`/catalogue?categorie=${encodeURIComponent(cat.libelle)}`} className={styles.categorie}>
+              <Link
+                key={cat.code}
+                to={`/catalogue?categorie=${encodeURIComponent(cat.libelle)}`}
+                className={classeCategorie(cat.libelle)}
+                aria-current={categorieActive === cat.libelle ? 'page' : undefined}
+              >
                 <Icone nom={cat.code} taille={20} />
                 {cat.libelle}
               </Link>
