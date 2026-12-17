@@ -87,6 +87,8 @@ La VM n'est pas joignable depuis Internet : c'est elle qui va chercher les nouve
 
 Mise en place, une seule fois, sur la VM : `sh scripts/installer-deploiement.sh` (le proxy est lu dans le `.env`).
 
+Seul le code fusionné dans `master` est déployé. Avant la fusion, la CI construit les images Docker, démarre l'appli (sans Ollama) et vérifie que `/api/composants` répond (job « Démarrage complet »).
+
 Suivre les déploiements : `journalctl -u crevure-deploy -f`. Déployer tout de suite : `sudo systemctl start crevure-deploy`.
 
 Performances mesurées de `ministral-3:3b` sur la VM : **16,8 tokens/s** en génération, **149 tokens/s** en lecture du prompt, environ 30 s pour une réponse de 360 tokens. D'où le streaming et les réponses courtes conseillés plus bas.
