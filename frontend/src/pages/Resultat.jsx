@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { CATEGORIES, ordreCategorie } from '../api/categories'
 import { lireConfiguration } from '../api/client'
+import Affinage from '../components/Affinage'
 import CarteComposant from '../components/CarteComposant'
 import Icone from '../components/Icone'
 import { formaterPrix } from '../utils/format'
@@ -14,7 +15,9 @@ function caracteristiques(piece) {
 
 export default function Resultat() {
   const { reference } = useParams()
-  const [config] = useState(() => lireConfiguration(reference))
+  const [config, setConfig] = useState(() => lireConfiguration(reference))
+  // Le mot de l'IA porte sur la première proposition ; les changements suivants s'affichent dans l'affinage.
+  const [explicationInitiale] = useState(() => config?.explication)
 
   if (!config) {
     return (
@@ -92,8 +95,9 @@ export default function Resultat() {
           </div>
           <div className={`carte ${styles.explication}`}>
             <h2>Le mot de l'IA</h2>
-            <p>{config.explication}</p>
+            <p>{explicationInitiale}</p>
           </div>
+          {!config.simulee && <Affinage config={config} onChange={setConfig} />}
         </aside>
       </div>
     </>

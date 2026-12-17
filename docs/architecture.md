@@ -168,6 +168,7 @@ Routes proposées (à valider par le groupe) :
 |---|---|
 | `POST /api/conseil/budget` | Besoin 1 : `{ "budget": 1000 }` |
 | `POST /api/conseil/completer` | Besoin 2 : `{ "budget": 400, "pieces": [1, 2] }` |
+| `POST /api/conseil/{reference}/affiner` | Affinage (hors v1, à valider par le groupe) : `{ "message": "moins cher", "budget": 1200, "pieces": [1, 2], "imposees": [] }`. Le modèle traduit la phrase, Java recalcule. L'historique est gardé par la session memory de Spring AI, en mémoire : il est perdu au redémarrage du backend |
 
 ## IA : Spring AI et Ollama
 

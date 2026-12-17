@@ -1,0 +1,99 @@
+package fr.crevure.shop.conseil;
+
+import fr.crevure.shop.conseil.dto.ConseilDto;
+import fr.crevure.shop.conseil.dto.DemandeAffinage;
+import fr.crevure.shop.conseil.dto.PieceConseilDto;
+import fr.crevure.shop.services.exceptions.InvalidRequestException;
+import org.springframework.stereotype.Service;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+/** Modifie une configuration déjà proposée, à partir d'une phrase du client. */
+@Service
+public class AffinageService {
+
+    private final CatalogueConseil catalogue;
+    private final InterpreteDemande interprete;
+    private final Affineur affineur;
+
+    AffinageService(CatalogueConseil catalogue, InterpreteDemande interprete, Affineur affineur) {
+        this.catalogue = catalogue;
+        this.interprete = interprete;
+        this.affineur = affineur;
+    }
+
+    public ConseilDto affiner(String reference, DemandeAffinage demande) {
+        List<Piece> pieces = catalogue.pieces();
+        long budget = demande.budget().movePointRight(2).longValue();
+        Set<Long> imposes = Set.copyOf(demande.imposeesOuVide());
+        Map<String, Piece> actuelle = relire(demande.pieces(), pieces);
+
+        Consigne consigne = interprete.interpreter(reference, demande.message());
+        Map<String, Piece> nouvelle = affineur.affiner(actuelle, imposes, budget, consigne, pieces);
+
+        List<Piece> triees = nouvelle.values().stream()
+                .sorted(Comparator.comparingInt(p -> Categories.TOUTES.indexOf(p.type())))
+                .toList();
+        return new ConseilDto(reference, demande.budget(),
+                triees.stream().map(p -> PieceConseilDto.depuis(p, imposes.contains(p.id()))).toList(),
+                BigDecimal.valueOf(MoteurConfiguration.total(nouvelle), 2),
+                resumer(actuelle, nouvelle));
+    }
+
+    /** La configuration envoyée par le navigateur est revérifiée : la base fait foi. */
+    private static Map<String, Piece> relire(List<Long> ids, List<Piece> catalogue) {
+        Map<Long, Piece> parId = catalogue.stream().collect(Collectors.toMap(Piece::id, Function.identity()));
+        Map<String, Piece> config = new LinkedHashMap<>();
+        List<Piece> deja = new ArrayList<>();
+        for (Long id : ids) {
+            Piece piece = parId.get(id);
+            if (piece == null) {
+                throw new InvalidRequestException("La pièce " + id + " n'existe pas ou n'est pas en vente.");
+            }
+            if (config.put(piece.type(), piece) != null) {
+                throw new InvalidRequestException("Une seule pièce par catégorie.");
+            }
+            Compatibilite.probleme(piece, deja).ifPresent(p -> {
+                throw new InvalidRequestException("Pièces incompatibles : " + p + ".");
+            });
+            deja.add(piece);
+        }
+        return config;
+    }
+
+    /** Les changements sont décrits en Java : les noms et les prix viennent de la base. */
+    static String resumer(Map<String, Piece> avant, Map<String, Piece> apres) {
+        String changements = Categories.TOUTES.stream()
+                .map(type -> changement(avant.get(type), apres.get(type)))
+                .filter(c -> c != null)
+                .collect(Collectors.joining("\n"));
+        return "%s\nLe total passe de %s € à %s €.".formatted(changements,
+                euros(MoteurConfiguration.total(avant)), euros(MoteurConfiguration.total(apres)));
+    }
+
+    private static String changement(Piece avant, Piece apres) {
+        if (avant == null && apres == null || avant != null && apres != null && avant.id() == apres.id()) {
+            return null;
+        }
+        if (avant == null) {
+            return "%s ajoutée : %s (%s €).".formatted(apres.categorie(), apres.nom(), euros(apres.centimes()));
+        }
+        if (apres == null) {
+            return "%s retirée : %s (%s €).".formatted(avant.categorie(), avant.nom(), euros(avant.centimes()));
+        }
+        return "%s : %s (%s €) remplacé par %s (%s €).".formatted(avant.categorie(),
+                avant.nom(), euros(avant.centimes()), apres.nom(), euros(apres.centimes()));
+    }
+
+    private static String euros(long centimes) {
+        return BigDecimal.valueOf(centimes, 2).toPlainString().replace('.', ',');
+    }
+}

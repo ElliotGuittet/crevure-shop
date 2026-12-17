@@ -66,6 +66,22 @@ export async function demanderConseil({ budget, pieces = [] }) {
   return resultat
 }
 
+// Le back revérifie la configuration envoyée, et garde les demandes précédentes en session.
+export async function affinerConfiguration(config, message) {
+  const resultat = await appeler(`/api/conseil/${config.reference}/affiner`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      message,
+      budget: config.budget,
+      pieces: config.pieces.map((p) => Number(p.id)),
+      imposees: config.pieces.filter((p) => p.impose).map((p) => Number(p.id)),
+    }),
+  })
+  sessionStorage.setItem(`config-${resultat.reference}`, JSON.stringify(resultat))
+  return resultat
+}
+
 // Pas encore de route pour relire une config : on la garde dans le navigateur.
 export function lireConfiguration(reference) {
   const brut = sessionStorage.getItem(`config-${reference}`)

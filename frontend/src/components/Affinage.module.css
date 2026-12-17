@@ -1,0 +1,45 @@
+.affinage {
+  padding: 1.25rem;
+}
+
+.affinage h2 {
+  font-size: 1.35rem;
+}
+
+.echanges {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.echanges li {
+  margin-bottom: 0.75rem;
+}
+
+.echanges p {
+  margin: 0.2rem 0 0;
+  white-space: pre-wrap;
+  color: var(--texte-doux);
+  font-size: 0.9rem;
+}
+
+.echanges .erreur {
+  color: var(--erreur);
+}
+
+.exemples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.saisie {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.saisie input {
+  flex: 1;
+  min-width: 0;
+}

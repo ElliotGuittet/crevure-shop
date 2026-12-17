@@ -53,6 +53,8 @@
   display: grid;
   gap: 1rem;
   position: sticky;
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
   top: 1rem;
 }
 
