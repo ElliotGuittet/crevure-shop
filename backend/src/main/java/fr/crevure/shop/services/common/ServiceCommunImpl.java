@@ -2,7 +2,6 @@ package fr.crevure.shop.services.common;
 
 import fr.crevure.shop.models.entities.common.AbstractPersistableWithIdSetter;
 import fr.crevure.shop.repository.common.BaseRepository;
-import fr.crevure.shop.services.exception.ConflictException;
 import fr.crevure.shop.services.exception.InvalidRequestException;
 import fr.crevure.shop.services.exception.ResourceNotFoundException;
 import jakarta.validation.ConstraintViolationException;
@@ -40,8 +39,8 @@ public abstract class ServiceCommunImpl<T extends AbstractPersistableWithIdSette
     }
 
     @Override public T create(T entity) {
-        if (entity.getId() != null || entity.getVersion() != null)
-            throw new InvalidRequestException("Id et version doivent être absents à la création.");
+        if (entity.getId() != null)
+            throw new InvalidRequestException("L'identifiant doit être absent à la création.");
         validate(entity);
         beforeCreate(entity);
         return prepareRead(repository.saveAndFlush(entity));
@@ -54,9 +53,6 @@ public abstract class ServiceCommunImpl<T extends AbstractPersistableWithIdSette
     @Override public T update(T entity) {
         if (entity.getId() == null) throw new InvalidRequestException("Identifiant obligatoire.");
         T current = locked(entity.getId());
-        if (entity.getVersion() == null) throw new InvalidRequestException("Version obligatoire pour modifier.");
-        if (!Objects.equals(current.getVersion(), entity.getVersion()))
-            throw new ConflictException("La ressource a été modifiée. Relire sa version.");
         validate(entity);
         beforeUpdate(current, entity);
         copyFields(current, entity);
