@@ -1,0 +1,44 @@
+.carte {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1rem 1.1rem;
+  transition: transform 0.15s, border-color 0.15s;
+}
+
+.carte:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+
+.tete {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8rem;
+  color: var(--texte-doux);
+}
+
+.nom {
+  font-weight: 650;
+  font-size: 1rem;
+  margin: 0;
+}
+
+.marque {
+  color: var(--texte-doux);
+  font-size: 0.9rem;
+}
+
+.prix {
+  margin-top: auto;
+  padding-top: 0.5rem;
+  font-weight: 750;
+  font-size: 1.15rem;
+}
+
+.indispo {
+  color: var(--texte-doux);
+  font-weight: 500;
+  font-size: 0.9rem;
+}

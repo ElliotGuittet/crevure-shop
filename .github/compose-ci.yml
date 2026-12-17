@@ -1,0 +1,6 @@
+# En CI, Ollama n'est pas démarré : le back n'en a pas besoin pour démarrer.
+services:
+  backend:
+    depends_on: !override
+      postgres:
+        condition: service_healthy

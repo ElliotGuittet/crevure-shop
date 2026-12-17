@@ -87,6 +87,8 @@ La VM n'est pas joignable depuis Internet : c'est elle qui va chercher les nouve
 
 Mise en place, une seule fois, sur la VM : `sh scripts/installer-deploiement.sh` (le proxy est lu dans le `.env`).
 
+Seul le code fusionné dans `master` est déployé. Avant la fusion, la CI construit les images Docker, démarre l'appli (sans Ollama) et vérifie que `/api/composants` répond (job « Démarrage complet »).
+
 Suivre les déploiements : `journalctl -u crevure-deploy -f`. Déployer tout de suite : `sudo systemctl start crevure-deploy`.
 
 Performances mesurées de `ministral-3:3b` sur la VM : **16,8 tokens/s** en génération, **149 tokens/s** en lecture du prompt, environ 30 s pour une réponse de 360 tokens. D'où le streaming et les réponses courtes conseillés plus bas.
@@ -122,14 +124,17 @@ Pour le backend et le frontend, chaque équipe ajoute un `Dockerfile` dans son d
 
 ## Base de données
 
-Responsable : GUITTET. Données issues de `docyx/pc-part-dataset` (MIT, PCPartPicker, prix en dollars de juillet 2025).
+Responsable : GUITTET. Données de `backend/src/main/resources/composants.json` : 800 composants, 100 pour chacune des 8 catégories.
 
-Limites connues : beaucoup de prix vides, et pas de socket pour les processeurs alors que les cartes mères l'ont. Ça touche directement les règles de compatibilité.
+- **Prix** : en euros TTC, relevés chez TopAchat, date de chaque relevé dans `specs.prix_releve_le`.
+- **Caractéristiques** : [BuildCores OpenDB](https://github.com/buildcores/buildcores-open-db), licence CC BY-NC-SA 4.0, version source 96839842, avec sélection et conversion au format du projet. Autres sources : TopAchat et `docyx/pc-part-dataset` (MIT).
+
+Limites connues : `image_url` est vide partout, et la hauteur du ventirad comme la hauteur maximale acceptée par le boîtier sont seulement dans `specs`, sans colonne `compat_*`. Ça touche les règles de compatibilité.
 
 Schéma : `backend/src/main/resources/db/migration/V1__schema_initial.sql` (GUITTET). Tables `categorie`, `composant` (avec les colonnes `compat_*` pour la compatibilité), `configuration` et `configuration_composant`.
 
 - **Flyway** applique les scripts au démarrage du back et note dans la table `flyway_schema_history` ceux déjà passés. Un script appliqué ne se modifie plus : tout changement de structure passe par un nouveau fichier `V2__...sql`, `V3__...sql`.
-- En attendant le vrai dataset, `R__donnees_fictives.sql` insère 15 pièces **fictives**. Un script `R__` est rejoué dès que son contenu change.
+- En attendant l'import de `composants.json`, `R__donnees_fictives.sql` insère 15 pièces **fictives**. Un script `R__` est rejoué dès que son contenu change.
 - Hibernate ne crée pas les tables : il vérifie seulement qu'elles correspondent aux classes Java (`ddl-auto=validate`).
 - Une base créée avant Flyway (ancienne table `composant`) bloque le démarrage. Il faut la vider une fois : `docker compose --profile app down`, `docker volume rm crevure-shop_postgres-data`, puis relancer.
 

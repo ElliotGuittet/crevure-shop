@@ -1,0 +1,51 @@
+.boite {
+  max-width: 520px;
+  margin: 3rem auto;
+  padding: 2.25rem;
+  text-align: center;
+}
+
+.anneau {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 1.5rem;
+  border-radius: 50%;
+  background: conic-gradient(var(--accent), var(--accent-2), transparent 70%);
+  mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 0);
+  animation: tourne 1s linear infinite;
+}
+
+@keyframes tourne {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+.etapes {
+  list-style: none;
+  padding: 0;
+  margin: 1.5rem 0 0;
+  text-align: left;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.etape {
+  color: var(--texte-doux);
+  transition: color 0.3s;
+}
+
+.faite {
+  color: var(--succes);
+}
+
+.courante {
+  color: var(--texte);
+  font-weight: 600;
+}
+
+.note {
+  margin-top: 1.25rem;
+  font-size: 0.85rem;
+  color: var(--texte-doux);
+}

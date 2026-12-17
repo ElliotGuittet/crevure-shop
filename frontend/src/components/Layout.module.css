@@ -1,0 +1,73 @@
+.entete {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  backdrop-filter: blur(12px);
+  background: color-mix(in srgb, var(--fond) 80%, transparent);
+  border-bottom: 1px solid var(--bordure);
+}
+
+.barre {
+  max-width: 1150px;
+  margin: 0 auto;
+  padding: 0.8rem 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.logo {
+  font-weight: 800;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  color: var(--texte);
+}
+
+.nav {
+  display: flex;
+  gap: 0.25rem;
+  margin-right: auto;
+}
+
+.lien {
+  text-decoration: none;
+  color: var(--texte-doux);
+  padding: 0.4rem 0.8rem;
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+.lien:hover {
+  color: var(--texte);
+}
+
+.actif {
+  color: var(--texte);
+  background: var(--surface-2);
+}
+
+.theme {
+  border: 1px solid var(--bordure);
+  background: var(--surface);
+  border-radius: 999px;
+  width: 2.5rem;
+  height: 2.5rem;
+  cursor: pointer;
+  font-size: 1.1rem;
+}
+
+.contenu {
+  max-width: 1150px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+  min-height: calc(100vh - 140px);
+}
+
+.pied {
+  border-top: 1px solid var(--bordure);
+  text-align: center;
+  color: var(--texte-doux);
+  font-size: 0.85rem;
+  padding: 1.25rem;
+}
