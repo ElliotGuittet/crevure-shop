@@ -1,6 +1,6 @@
 # Avancement du projet
 
-Mis à jour le 17/12/2026 à 8 h 15. Rendu : oral et démo le **vendredi 18/12/2026**.
+Mis à jour le 17/12/2026. Rendu : oral et démo le **vendredi 18/12/2026**.
 
 🟢 fait · 🟡 en cours · ⚪ pas commencé
 
@@ -52,7 +52,7 @@ flowchart TB
 | 🟢 | Documentation technique de l'architecture (`docs/architecture.md`) | PR #5 |
 | 🟢 | Nettoyer `CONTRIBUTING.md` : règles seulement, sans doublon avec `CLAUDE.md` (demande de POURRE) | PR #6 |
 | 🟢 | Docker Compose : PostgreSQL, Ollama, backend et frontend | PR #7 |
-| 🟢 | Pile readAll : backend `GET /api/composants`, page React, Dockerfiles, 15 pièces fictives en attendant le dataset | PR #8 |
+| 🟢 | Pile readAll : backend `GET /api/composants`, page React, Dockerfiles, 15 pièces fictives en attendant l’import des composants | PR #8 |
 | 🟢 | Installer la pile sur la VM : base, Ollama, back et front tournent | PR #9 |
 | 🟢 | Déploiement automatisé sur la VM : timer systemd qui redéploie quand master change | PR #10 |
 | 🟢 | Barre de prompt pour tester Spring AI et Ollama de bout en bout | PR #11 |
@@ -108,7 +108,7 @@ flowchart TB
   classDef afaire fill:#eeeeee,stroke:#9e9e9e,color:#424242
   G0["🟢 Création du dépôt"]:::fait
   G1["🟢 Structure de la base PostgreSQL"]:::fait
-  G2["⚪ Import du dataset pc-part-dataset"]:::afaire
+  G2["⚪ Import des composants (composants.json)"]:::afaire
   G3["⚪ Frontend React"]:::afaire
   G0 ~~~ G1 ~~~ G2 ~~~ G3
 ```
@@ -117,7 +117,7 @@ flowchart TB
 |:---:|---|---|
 | 🟢 | Création du dépôt | commit initial |
 | 🟢 | Structure de la base PostgreSQL | V1__schema_initial.sql |
-| ⚪ | Import du dataset pc-part-dataset |  |
+| ⚪ | Import des composants (composants.json) |  |
 | ⚪ | Frontend React |  |
 
 ## VASSET
