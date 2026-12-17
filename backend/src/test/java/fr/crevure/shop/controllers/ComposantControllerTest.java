@@ -93,7 +93,7 @@ class ComposantControllerTest {
 
     private static Composant processeur() {
         var categorie = new Categorie("cpu", "Processeur", true, 1);
-        var cpu = new Composant(categorie, "Ryzen 5 7600", "AMD", new BigDecimal("199.99"), true);
+        var cpu = new Composant(categorie, "Ryzen 5 7600", "AMD", new BigDecimal("199.99"), true, null);
         cpu.setId(1L);
         return cpu;
     }

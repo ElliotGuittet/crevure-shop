@@ -16,4 +16,5 @@ public class ComposantDto {
     private String marque;
     private String nom;
     private BigDecimal prix;
+    private String imageUrl;
 }

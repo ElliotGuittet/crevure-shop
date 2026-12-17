@@ -10,6 +10,7 @@ public record Piece(
         String marque,
         String nom,
         BigDecimal prix,
+        String imageUrl,
         String socket,
         Set<String> socketsSupportes,
         String typeMemoire,

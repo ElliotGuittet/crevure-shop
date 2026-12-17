@@ -14,7 +14,7 @@ import java.util.Set;
 public class CatalogueConseil {
 
     private static final String REQUETE = """
-            SELECT c.id, cat.code, cat.libelle, c.marque, c.nom, c.prix,
+            SELECT c.id, cat.code, cat.libelle, c.marque, c.nom, c.prix, c.image_url,
                    c.compat_socket, c.compat_sockets_supportes, c.compat_type_memoire,
                    c.compat_format, c.compat_formats_supportes,
                    c.compat_longueur_gpu_mm, c.compat_longueur_gpu_max_mm,
@@ -46,7 +46,7 @@ public class CatalogueConseil {
         String graphique = rs.getString("graphique");
         return new Piece(
                 rs.getLong("id"), type, rs.getString("libelle"), rs.getString("marque"), rs.getString("nom"),
-                rs.getBigDecimal("prix"),
+                rs.getBigDecimal("prix"), rs.getString("image_url"),
                 rs.getString("compat_socket"), ensemble(rs.getArray("compat_sockets_supportes")),
                 rs.getString("compat_type_memoire"),
                 rs.getString("compat_format"), ensemble(rs.getArray("compat_formats_supportes")),

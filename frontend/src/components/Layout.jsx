@@ -59,7 +59,7 @@ export default function Layout() {
         <Outlet />
       </main>
       <footer className={styles.pied}>
-        Boutique fictive · Projet de formation · Prix en euros TTC relevés chez TopAchat
+        Boutique fictive · Projet de formation · Prix en euros TTC et photos des produits : TopAchat
       </footer>
     </>
   )

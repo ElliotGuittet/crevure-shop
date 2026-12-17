@@ -85,7 +85,9 @@ GUITTET crée la structure de la base et la remplit avec la migration `backend/s
 - **Caractéristiques** : BuildCores OpenDB (https://github.com/buildcores/buildcores-open-db), licence CC BY-NC-SA 4.0, version source 96839842, avec sélection et conversion au format du projet. Autres sources : TopAchat et `docyx/pc-part-dataset` (MIT).
 - **Licence BuildCores** : créditer la source, signaler les modifications, pas d'usage commercial, et garder la même licence pour les données adaptées.
 
-Limites constatées : `image_url` est vide partout, et la hauteur du ventirad comme la hauteur maximale acceptée par le boîtier sont seulement dans `specs`, sans colonne `compat_*`.
+La migration `V3__images_composants.sql` renseigne `image_url` pour 718 pièces : photos liées depuis TopAchat. Les autres pièces affichent un pictogramme.
+
+Limite constatée : la hauteur du ventirad comme la hauteur maximale acceptée par le boîtier sont seulement dans `specs`, sans colonne `compat_*`.
 
 Les données fictives ont été supprimées.
 

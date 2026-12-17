@@ -12,6 +12,7 @@
 }
 
 .visuel {
+  overflow: hidden;
   position: relative;
   display: grid;
   place-items: center;
@@ -19,6 +20,14 @@
   background: var(--fond);
   border-bottom: 1px solid var(--bordure);
   color: var(--texte-doux);
+}
+
+.photo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 0.75rem;
+  background: #fff;
 }
 
 .etiquette {

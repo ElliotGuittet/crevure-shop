@@ -8,7 +8,9 @@ export default function CarteComposant({ composant, badges = [], etiquette = nul
   return (
     <article className={styles.tuile}>
       <div className={styles.visuel}>
-        <Icone nom={code} taille={48} />
+        {composant.imageUrl
+          ? <img src={composant.imageUrl} alt="" loading="lazy" className={styles.photo} />
+          : <Icone nom={code} taille={48} />}
         {etiquette && <span className={`badge badge-accent ${styles.etiquette}`}>{etiquette}</span>}
       </div>
       <div className={styles.infos}>

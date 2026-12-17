@@ -182,7 +182,11 @@ export default function Accueil() {
             ) : (
               detailChoisies.map((c) => (
                 <div key={c.id} className={styles.choisie}>
-                  <div className="vignette"><Icone nom={c.type ?? categorieParLibelle(c.categorie)?.code} taille={28} /></div>
+                  <div className="vignette">
+                    {c.imageUrl
+                      ? <img src={c.imageUrl} alt="" className={styles.miniature} />
+                      : <Icone nom={c.type ?? categorieParLibelle(c.categorie)?.code} taille={28} />}
+                  </div>
                   <div className={styles.choisieInfos}>
                     <div className={styles.choisieNom}>{c.nom}</div>
                     <div className={styles.choisieCat}>{c.categorie} · {c.marque}</div>

@@ -162,7 +162,7 @@ class MoteurConfigurationTest {
             case ALIMENTATION -> 1;
             default -> p.doubleValue();
         };
-        return new Piece(prochainId++, type, type, "Test", nom, p, socket, sockets, memoire, format, formats,
+        return new Piece(prochainId++, type, type, "Test", nom, p, null, socket, sockets, memoire, format, formats,
                 gpuMm, gpuMaxMm, conso, puissance, ventiradMm, ventiradMaxMm, igpu, sousType, capacite, "", valeur);
     }
 }
