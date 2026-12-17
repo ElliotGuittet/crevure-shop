@@ -78,12 +78,23 @@ export async function affinerConfiguration(config, message) {
       imposees: config.pieces.filter((p) => p.impose).map((p) => Number(p.id)),
     }),
   })
-  sessionStorage.setItem(`config-${resultat.reference}`, JSON.stringify(resultat))
-  return resultat
+  const nouvelle = { ...resultat, explication: config.explication }
+  sessionStorage.setItem(`config-${nouvelle.reference}`, JSON.stringify(nouvelle))
+  return { config: nouvelle, reponse: resultat.explication }
 }
 
 // Pas encore de route pour relire une config : on la garde dans le navigateur.
 export function lireConfiguration(reference) {
   const brut = sessionStorage.getItem(`config-${reference}`)
   return brut ? JSON.parse(brut) : null
+}
+
+// Les échanges avec l'IA suivent la configuration, pour les retrouver en revenant sur la page.
+export function lireEchanges(reference) {
+  const brut = sessionStorage.getItem(`echanges-${reference}`)
+  return brut ? JSON.parse(brut) : []
+}
+
+export function garderEchanges(reference, echanges) {
+  sessionStorage.setItem(`echanges-${reference}`, JSON.stringify(echanges))
 }

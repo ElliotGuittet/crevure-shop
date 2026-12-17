@@ -1,20 +1,22 @@
-import { useState } from 'react'
-import { affinerConfiguration } from '../api/client'
+import { useEffect, useState } from 'react'
+import { affinerConfiguration, garderEchanges, lireEchanges } from '../api/client'
 import styles from './Affinage.module.css'
 
 export default function Affinage({ config, onChange }) {
   const [message, setMessage] = useState('')
-  const [echanges, setEchanges] = useState([])
+  const [echanges, setEchanges] = useState(() => lireEchanges(config.reference))
   const [enCours, setEnCours] = useState(false)
+
+  useEffect(() => garderEchanges(config.reference, echanges), [config.reference, echanges])
 
   async function envoyer(texte) {
     const demande = texte.trim()
     if (!demande || enCours) return
     setEnCours(true)
     try {
-      const resultat = await affinerConfiguration(config, demande)
-      onChange(resultat)
-      setEchanges((e) => [...e, { demande, reponse: resultat.explication }])
+      const { config: nouvelle, reponse } = await affinerConfiguration(config, demande)
+      onChange(nouvelle)
+      setEchanges((e) => [...e, { demande, reponse }])
       setMessage('')
     } catch (err) {
       setEchanges((e) => [...e, { demande, reponse: err.detail ?? 'La demande a échoué. Réessaie.', erreur: true }])
