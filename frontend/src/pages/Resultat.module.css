@@ -18,7 +18,7 @@
 
 .grille {
   display: grid;
-  grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
   gap: 1.5rem;
   align-items: start;
 }
@@ -51,11 +51,8 @@
 
 .cote {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
-  position: sticky;
-  max-height: calc(100vh - 2rem);
-  overflow-y: auto;
-  top: 1rem;
 }
 
 .total {
@@ -107,4 +104,48 @@
 .vide {
   text-align: center;
   padding: 3rem 1rem;
+}
+
+/* En-tête : titre, prix et bouton réunis dans un seul bandeau */
+.entete {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem 2.5rem;
+  padding: 1.25rem 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-top: 3px solid var(--accent);
+  border-radius: var(--rayon);
+}
+
+.entete .total {
+  max-width: none;
+  padding: 0 2.5rem;
+  background: transparent;
+  border: 0;
+  border-inline: 1px solid var(--bordure);
+  border-radius: 0;
+}
+
+/* Huit pièces sur deux rangées de quatre quand l'écran le permet */
+@media (min-width: 1200px) {
+  .grille .pieces {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.explication p {
+  font-size: 0.95rem;
+}
+
+@media (max-width: 860px) {
+  .entete {
+    grid-template-columns: 1fr;
+  }
+
+  .entete .total {
+    padding: 0;
+    border: 0;
+  }
 }

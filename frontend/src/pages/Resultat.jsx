@@ -72,7 +72,7 @@ export default function Resultat() {
       </div>
 
       <div className={styles.grille}>
-        <section className="grille-produits" aria-label="Pièces de la configuration">
+        <section className={`grille-produits ${styles.pieces}`} aria-label="Pièces de la configuration">
           {pieces.map((p) => (
             <CarteComposant
               key={p.id}
@@ -96,7 +96,7 @@ export default function Resultat() {
           {!config.simulee && <Affinage config={config} onChange={setConfig} />}
           <div className={`carte ${styles.explication}`}>
             <h2>Le mot de l'IA</h2>
-            <p>{explicationInitiale}</p>
+            <p>{explicationInitiale?.replaceAll('**', '')}</p>
           </div>
         </aside>
       </div>
