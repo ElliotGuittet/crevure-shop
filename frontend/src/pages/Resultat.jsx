@@ -49,6 +49,25 @@ export default function Resultat() {
           <h1>Ta config est prête</h1>
           <p>{pieces.length} pièces compatibles entre elles</p>
         </div>
+        <div className={`carte ${styles.total}`}>
+          <div className={styles.detailBudget}>Prix total</div>
+          <div className={`prix ${styles.montant}`}>{formaterPrix(config.prixTotal)}</div>
+          {config.budget && (
+            <>
+              <div className={styles.jauge}>
+                <div
+                  className={`${styles.remplissage} ${depasse ? styles.depasse : ''}`}
+                  style={{ width: `${ratio * 100}%` }}
+                />
+              </div>
+              <div className={styles.detailBudget}>
+                {depasse
+                  ? `Dépasse le budget de ${formaterPrix(config.prixTotal - config.budget)}`
+                  : `${formaterPrix(config.budget - config.prixTotal)} restants sur ${formaterPrix(config.budget)}`}
+              </div>
+            </>
+          )}
+        </div>
         <Link to="/" className="btn">Nouvelle config</Link>
       </div>
 
@@ -74,30 +93,11 @@ export default function Resultat() {
         </section>
 
         <aside className={styles.cote}>
-          <div className={`carte ${styles.total}`}>
-            <div className={styles.detailBudget}>Prix total</div>
-            <div className={`prix ${styles.montant}`}>{formaterPrix(config.prixTotal)}</div>
-            {config.budget && (
-              <>
-                <div className={styles.jauge}>
-                  <div
-                    className={`${styles.remplissage} ${depasse ? styles.depasse : ''}`}
-                    style={{ width: `${ratio * 100}%` }}
-                  />
-                </div>
-                <div className={styles.detailBudget}>
-                  {depasse
-                    ? `Dépasse le budget de ${formaterPrix(config.prixTotal - config.budget)}`
-                    : `${formaterPrix(config.budget - config.prixTotal)} restants sur ${formaterPrix(config.budget)}`}
-                </div>
-              </>
-            )}
-          </div>
+          {!config.simulee && <Affinage config={config} onChange={setConfig} />}
           <div className={`carte ${styles.explication}`}>
             <h2>Le mot de l'IA</h2>
             <p>{explicationInitiale}</p>
           </div>
-          {!config.simulee && <Affinage config={config} onChange={setConfig} />}
         </aside>
       </div>
     </>
