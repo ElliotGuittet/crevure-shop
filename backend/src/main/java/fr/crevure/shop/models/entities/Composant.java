@@ -3,7 +3,7 @@ package fr.crevure.shop.models.entities;
 import fr.crevure.shop.models.entities.common.AbstractPersistableWithIdSetter;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 import lombok.*;
 
 import java.math.BigDecimal;
@@ -35,7 +35,7 @@ public class Composant extends AbstractPersistableWithIdSetter<Long> {
 
     @Getter
     @Setter
-    @Positive(message = "Le prix du composant doit être positif")
+    @PositiveOrZero(message = "Le prix du composant ne peut pas être négatif")
     @Column(name = "prix", precision = 10, scale = 2)
     private BigDecimal prix;
 

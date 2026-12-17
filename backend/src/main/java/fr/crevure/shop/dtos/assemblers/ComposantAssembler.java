@@ -4,8 +4,6 @@ import fr.crevure.shop.dtos.ComposantDto;
 import fr.crevure.shop.models.entities.Composant;
 import org.springframework.stereotype.Component;
 
-import java.util.Collection;
-
 @Component
 public class ComposantAssembler {
 
@@ -18,9 +16,5 @@ public class ComposantAssembler {
                 .nom(composant.getNom())
                 .prix(composant.getPrix())
                 .build();
-    }
-
-    public Collection<ComposantDto> toDtos(Collection<Composant> composants) {
-        return composants.stream().map(this::toDto).toList();
     }
 }
