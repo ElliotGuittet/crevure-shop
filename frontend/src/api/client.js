@@ -1,4 +1,4 @@
-import { COMPOSANTS_FICTIFS, conseilFictif } from './mock'
+import { COMPOSANTS_FICTIFS, conseilFictif, genererReference } from './mock'
 
 // VITE_MOCK=true force les données fictives (pratique sans backend).
 const FORCER_MOCK = import.meta.env.VITE_MOCK === 'true'
@@ -27,6 +27,7 @@ export async function listerComposants() {
 
 // Routes proposées dans CLAUDE.md, pas encore codées côté back.
 // Format de réponse proposé : { reference, budget, pieces: [ComposantDto + impose], prixTotal, explication }
+// `budget` = budget total de la config (en mode compléter : budget restant + prix des pièces imposées).
 export async function demanderConseil({ budget, pieces = [] }) {
   const corps = pieces.length ? { budget, pieces } : { budget }
   const url = pieces.length ? '/api/conseil/completer' : '/api/conseil/budget'
@@ -42,10 +43,12 @@ export async function demanderConseil({ budget, pieces = [] }) {
       })
     } catch (e) {
       if (e.status && e.status !== 404 && e.status !== 405) throw e
-      resultat = await conseilFictif(corps)
+      // Simulation sur le même catalogue que celui affiché, pour garder les bons identifiants.
+      const { composants } = await listerComposants()
+      resultat = await conseilFictif(corps, composants)
     }
   }
-  resultat.reference ??= crypto.randomUUID()
+  resultat.reference ??= genererReference()
   sessionStorage.setItem(`config-${resultat.reference}`, JSON.stringify(resultat))
   return resultat
 }

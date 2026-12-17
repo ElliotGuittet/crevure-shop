@@ -8,7 +8,6 @@ import styles from './Resultat.module.css'
 export default function Resultat() {
   const { reference } = useParams()
   const [config] = useState(() => lireConfiguration(reference))
-  const [copie, setCopie] = useState(false)
 
   if (!config) {
     return (
@@ -27,12 +26,6 @@ export default function Resultat() {
   const ratio = config.budget ? Math.min(config.prixTotal / config.budget, 1) : 0
   const depasse = config.budget && config.prixTotal > config.budget
 
-  function copierLien() {
-    navigator.clipboard.writeText(window.location.href).then(() => {
-      setCopie(true)
-      setTimeout(() => setCopie(false), 2000)
-    })
-  }
 
   return (
     <>
@@ -47,7 +40,6 @@ export default function Resultat() {
           <p>{pieces.length} pièces · référence {reference.slice(0, 8)}</p>
         </div>
         <div className={styles.boutons}>
-          <button className="btn" onClick={copierLien}>{copie ? '✓ Lien copié' : '🔗 Copier le lien'}</button>
           <Link to="/" className="btn">↻ Nouvelle config</Link>
         </div>
       </div>

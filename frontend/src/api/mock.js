@@ -24,16 +24,23 @@ export const COMPOSANTS_FICTIFS = [
 
 const attendre = (ms) => new Promise((r) => setTimeout(r, ms))
 
+// Identifiant local : crypto.randomUUID() n'existe pas en HTTP hors localhost (cas de la VM).
+export function genererReference() {
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
+}
+
 // Simulation naïve : pour chaque catégorie, la pièce la plus chère qui rentre encore dans le budget.
 // Ce n'est PAS la logique du back : juste de quoi faire vivre l'écran en attendant l'API.
-export async function conseilFictif({ budget, pieces = [] }) {
+// `catalogue` est la liste affichée à l'utilisateur (base réelle ou données fictives),
+// pour que les identifiants des pièces imposées correspondent.
+export async function conseilFictif({ budget, pieces = [] }, catalogue = COMPOSANTS_FICTIFS) {
   await attendre(2500)
-  const imposees = COMPOSANTS_FICTIFS.filter((c) => pieces.includes(c.id))
+  const imposees = catalogue.filter((c) => pieces.includes(c.id))
   let reste = budget
   const choisies = imposees.map((c) => ({ ...c, impose: true }))
   for (const cat of CATEGORIES) {
     if (choisies.some((c) => categorieParLibelle(c.categorie)?.code === cat.code)) continue
-    const candidates = COMPOSANTS_FICTIFS
+    const candidates = catalogue
       .filter((c) => c.categorie === cat.libelle && c.prix != null && c.prix <= reste)
       .sort((a, b) => b.prix - a.prix)
     if (candidates.length) {
@@ -43,7 +50,8 @@ export async function conseilFictif({ budget, pieces = [] }) {
   }
   const prixTotal = choisies.reduce((s, c) => s + (c.prix ?? 0), 0)
   return {
-    reference: crypto.randomUUID(),
+    reference: genererReference(),
+    // Budget total de la config : budget restant saisi + prix des pièces imposées.
     budget: budget + imposees.reduce((s, c) => s + (c.prix ?? 0), 0),
     pieces: choisies,
     prixTotal,
