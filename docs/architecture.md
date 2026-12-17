@@ -126,11 +126,12 @@ Responsable : GUITTET. Données issues de `docyx/pc-part-dataset` (MIT, PCPartPi
 
 Limites connues : beaucoup de prix vides, et pas de socket pour les processeurs alors que les cartes mères l'ont. Ça touche directement les règles de compatibilité.
 
-Provisoire, en attendant le schéma et le dataset de GUITTET : une table `composant` (`id`, `type`, `marque`, `nom`, `prix`) avec 15 pièces **fictives**.
+Schéma : `backend/src/main/resources/db/migration/V1__schema_initial.sql` (GUITTET). Tables `categorie`, `composant` (avec les colonnes `compat_*` pour la compatibilité), `configuration` et `configuration_composant`.
 
-- Les tables sont créées par `backend/src/main/resources/schema.sql`, les données insérées par `data.sql`. Spring les exécute à chaque démarrage ; ils sont écrits pour ne rien dupliquer (`CREATE TABLE IF NOT EXISTS`, `ON CONFLICT DO NOTHING`).
+- **Flyway** applique les scripts au démarrage du back et note dans la table `flyway_schema_history` ceux déjà passés. Un script appliqué ne se modifie plus : tout changement de structure passe par un nouveau fichier `V2__...sql`, `V3__...sql`.
+- En attendant le vrai dataset, `R__donnees_fictives.sql` insère 15 pièces **fictives**. Un script `R__` est rejoué dès que son contenu change.
 - Hibernate ne crée pas les tables : il vérifie seulement qu'elles correspondent aux classes Java (`ddl-auto=validate`).
-- Pour passer au vrai dataset : remplacer ces deux fichiers et adapter `Composant.java`.
+- Une base créée avant Flyway (ancienne table `composant`) bloque le démarrage. Il faut la vider une fois : `docker compose --profile app down`, `docker volume rm crevure-shop_postgres-data`, puis relancer.
 
 ## Backend
 

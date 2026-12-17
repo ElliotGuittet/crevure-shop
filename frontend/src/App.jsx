@@ -37,12 +37,12 @@ export default function App() {
       <p>{infos.totalElements} composants</p>
       <table>
         <thead>
-          <tr><th>Type</th><th>Marque</th><th>Nom</th><th>Prix</th></tr>
+          <tr><th>Catégorie</th><th>Marque</th><th>Nom</th><th>Prix</th></tr>
         </thead>
         <tbody>
           {composants.map((c) => (
             <tr key={c.id}>
-              <td>{c.type}</td><td>{c.marque}</td><td>{c.nom}</td><td className="prix">{formaterPrix(c.prix)}</td>
+              <td>{c.categorie}</td><td>{c.marque}</td><td>{c.nom}</td><td className="prix">{formaterPrix(c.prix)}</td>
             </tr>
           ))}
         </tbody>
