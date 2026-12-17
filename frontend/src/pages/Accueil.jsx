@@ -97,7 +97,7 @@ export default function Accueil() {
             id="budget"
             type="number"
             min="1"
-            step="50"
+            step="1"
             value={budget}
             onChange={(e) => setBudget(e.target.value)}
           />
