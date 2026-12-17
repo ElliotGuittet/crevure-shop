@@ -79,9 +79,15 @@ Le backend est une seule application. Il contient le catalogue, les règles de c
 
 ## Données
 
-GUITTET crée la structure de la base et la remplit à partir du dépôt `docyx/pc-part-dataset` (licence MIT, données issues de PCPartPicker, prix en dollars de juillet 2025).
+GUITTET crée la structure de la base et la remplit à partir de `backend/src/main/resources/composants.json` : 800 composants, 100 pour chacune des 8 catégories.
 
-Limites constatées : beaucoup de composants ont un prix vide, et le socket des processeurs est absent alors que celui des cartes mères est présent.
+- **Prix** : en euros TTC, relevés chez TopAchat. La date de chaque relevé est dans `specs.prix_releve_le`.
+- **Caractéristiques** : BuildCores OpenDB (https://github.com/buildcores/buildcores-open-db), licence CC BY-NC-SA 4.0, version source 96839842, avec sélection et conversion au format du projet. Autres sources : TopAchat et `docyx/pc-part-dataset` (MIT).
+- **Licence BuildCores** : créditer la source, signaler les modifications, pas d'usage commercial, et garder la même licence pour les données adaptées.
+
+Limites constatées : `image_url` est vide partout, et la hauteur du ventirad comme la hauteur maximale acceptée par le boîtier sont seulement dans `specs`, sans colonne `compat_*`.
+
+Le fichier n'est pas encore importé : la base contient des données fictives (`R__donnees_fictives.sql`).
 
 ## VM de déploiement
 
@@ -109,7 +115,7 @@ Une présentation orale et une démonstration, le vendredi 18 décembre 2026. Au
 
 ## État actuel
 
-Le dépôt contient la configuration GitHub (CI, modèles, règles de contribution) et la documentation. Il n'y a pas encore de code dans `backend/` ni `frontend/`.
+Le dépôt contient un backend Spring Boot (`GET /api/composants`, barre de prompt de test sur Ollama), un frontend React, le `docker-compose.yml` et le déploiement automatisé sur la VM. La base contient encore des données fictives, et les routes de conseil (`/api/conseil/...`) ne sont pas codées.
 
 ## À définir
 
