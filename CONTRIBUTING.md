@@ -126,7 +126,7 @@ Si tu hésites, appelle l'auteur de l'autre modification avant de choisir.
 
 ## Documentation et suivi
 
-- **Avancement** : `docs/avancement.md` montre où en est chaque membre. Mets ta partie à jour dans la PR de ta tâche : ⚪ → 🟡 quand tu commences, 🟡 → 🟢 à la fusion. Change aussi la classe du nœud dans le schéma (`afaire`, `encours`, `fait`), le compteur du tableau de bord et la date. Claude le fait sans qu'on le lui demande. Personne n'invente de tâche pour un autre membre.
+- **Avancement** : le [board du projet](https://github.com/users/ElliotGuittet/projects/1) fait foi. Une carte par tâche, préfixée par le nom de son responsable. Déplace ta carte en « In Progress » quand tu commences ; puis en « Done » à la fusion de ta PR (automatique si la carte est une issue et que ta PR contient `Closes #numéro`). Personne n'invente de tâche pour un autre membre.
 - **Documentation technique** : `docs/architecture.md` décrit l'architecture, les versions, Docker Compose et la configuration (dont Ollama). Mets-la à jour dans la PR qui change une de ces informations.
 - **Archivage** : tout est archivé, y compris les prompts, pour montrer le travail aux instructeurs. On ne supprime et on n'écrase jamais un prompt archivé.
 
