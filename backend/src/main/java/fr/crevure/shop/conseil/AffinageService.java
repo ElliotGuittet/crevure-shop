@@ -12,6 +12,7 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.OptionalLong;
 import java.util.Set;
 import java.util.function.Function;
@@ -40,7 +41,12 @@ public class AffinageService {
         Map<String, Piece> actuelle = relire(demande.pieces(), pieces);
 
         Map<String, String> marques = Marques.demandees(demande.message());
-        Map<String, Piece> nouvelle = !marques.isEmpty()
+        Optional<String> froid = Refroidissement.demande(demande.message())
+                .filter(type -> !actuelle.containsKey(Categories.VENTIRAD)
+                        || !type.equals(actuelle.get(Categories.VENTIRAD).sousType()));
+        Map<String, Piece> nouvelle = froid.isPresent()
+                ? affineur.changerRefroidissement(actuelle, imposes, budget, froid.get(), pieces)
+                : !marques.isEmpty()
                 ? affineur.changerMarques(actuelle, imposes, budget, marques, pieces)
                 : affineur.affiner(actuelle, imposes, budget,
                         interprete.interpreter(reference, demande.message()), pieces, rallonge.isPresent());

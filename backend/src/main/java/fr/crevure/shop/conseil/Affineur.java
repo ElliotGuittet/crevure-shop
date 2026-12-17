@@ -62,7 +62,7 @@ class Affineur {
         }
         Map<String, String> marques = marquesDe(config);
         marques.putAll(aChanger);
-        List<Piece> filtre = avecMarques(catalogue, marques);
+        List<Piece> filtre = avecMarques(garderWatercooling(catalogue, config), marques);
         if (!aChanger.containsKey(Categories.CPU)) {
             return changerCarteGraphique(config, budget, aChanger.get(Categories.GPU), filtre);
         }
@@ -113,12 +113,58 @@ class Affineur {
                     "Il manque %s € pour une carte graphique %s. Ajoute du budget ou baisse une autre pièce."
                             .formatted(BigDecimal.valueOf(manque, 2).toPlainString().replace('.', ','), marque));
         }
-        long vise = actuelle == null ? Long.MAX_VALUE : actuelle.centimes() * HAUSSE_VISEE_POURCENT / 100;
-        Piece choix = abordables.stream().filter(p -> p.centimes() <= vise).max(PAR_VALEUR)
-                .orElseGet(() -> abordables.stream().min(PAR_PRIX).orElseThrow());
         Map<String, Piece> nouvelle = new LinkedHashMap<>(config);
-        nouvelle.put(Categories.GPU, choix);
+        nouvelle.put(Categories.GPU, proche(abordables, actuelle));
         return nouvelle;
+    }
+
+    /** Passe au watercooling (AIO) ou au ventirad à air ; seule cette pièce change. */
+    Map<String, Piece> changerRefroidissement(Map<String, Piece> config, Set<Long> imposes, long budget,
+                                              String voulu, List<Piece> catalogue) {
+        String nom = voulu.equals("AIO") ? "watercooling" : "ventirad";
+        Map<String, Piece> autres = new LinkedHashMap<>(config);
+        Piece actuelle = autres.remove(Categories.VENTIRAD);
+        if (actuelle != null && imposes.contains(actuelle.id())) {
+            throw new InvalidRequestException("Tu as choisi toi-même %s : je ne le remplace pas."
+                    .formatted(actuelle.nom()));
+        }
+        List<Piece> compatibles = catalogue.stream()
+                .filter(p -> p.type().equals(Categories.VENTIRAD) && voulu.equals(p.sousType()))
+                .filter(p -> Compatibilite.probleme(p, autres.values()).isEmpty())
+                .toList();
+        List<Piece> souhaitables = compatibles.stream().filter(p -> Adequation.souhaitable(p, autres)).toList();
+        List<Piece> pool = souhaitables.isEmpty() ? compatibles : souhaitables;
+        if (pool.isEmpty()) {
+            throw new InvalidRequestException("Aucun %s ne convient à tes autres pièces.".formatted(nom));
+        }
+        long disponible = budget - MoteurConfiguration.total(autres);
+        List<Piece> abordables = pool.stream().filter(p -> p.centimes() <= disponible).toList();
+        if (abordables.isEmpty()) {
+            long manque = pool.stream().mapToLong(Piece::centimes).min().orElseThrow() - disponible;
+            throw new InvalidRequestException("Il manque %s € pour un %s. Ajoute du budget ou baisse une autre pièce."
+                    .formatted(BigDecimal.valueOf(manque, 2).toPlainString().replace('.', ','), nom));
+        }
+        Map<String, Piece> nouvelle = new LinkedHashMap<>(config);
+        nouvelle.put(Categories.VENTIRAD, proche(abordables, actuelle));
+        return nouvelle;
+    }
+
+    /** La meilleure pièce jusqu'à un cran au-dessus de l'actuelle, à défaut la moins chère. */
+    private static Piece proche(List<Piece> abordables, Piece actuelle) {
+        long vise = actuelle == null ? Long.MAX_VALUE : actuelle.centimes() * HAUSSE_VISEE_POURCENT / 100;
+        return abordables.stream().filter(p -> p.centimes() <= vise).max(PAR_VALEUR)
+                .orElseGet(() -> abordables.stream().min(PAR_PRIX).orElseThrow());
+    }
+
+    /** Un client passé au watercooling le garde quand d'autres pièces changent. */
+    private static List<Piece> garderWatercooling(List<Piece> catalogue, Map<String, Piece> config) {
+        Piece actuel = config.get(Categories.VENTIRAD);
+        if (actuel == null || !"AIO".equals(actuel.sousType())) {
+            return catalogue;
+        }
+        return catalogue.stream()
+                .filter(p -> !p.type().equals(Categories.VENTIRAD) || "AIO".equals(p.sousType()))
+                .toList();
     }
 
     private static Map<String, String> marquesDe(Map<String, Piece> config) {
@@ -148,7 +194,8 @@ class Affineur {
                 : "La configuration utilise déjà au mieux ton budget. Cite la pièce à améliorer.";
         Map<String, Piece> nouvelle;
         try {
-            nouvelle = moteur.composer(cible, imposees, avecMarques(catalogue, marquesDe(config)));
+            nouvelle = moteur.composer(cible, imposees,
+                    avecMarques(garderWatercooling(catalogue, config), marquesDe(config)));
         } catch (InvalidRequestException e) {
             throw new InvalidRequestException(refus);
         }
@@ -170,7 +217,7 @@ class Affineur {
         Map<String, Piece> autres = new LinkedHashMap<>(config);
         autres.remove(type);
         boolean sansGpu = !autres.containsKey(Categories.GPU);
-        List<Piece> compatibles = catalogue.stream()
+        List<Piece> compatibles = garderWatercooling(catalogue, config).stream()
                 .filter(p -> p.type().equals(type))
                 .filter(p -> !(type.equals(Categories.CPU) && sansGpu) || p.graphiqueIntegre())
                 .filter(p -> Compatibilite.probleme(p, autres.values()).isEmpty())
