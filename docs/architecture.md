@@ -150,7 +150,15 @@ Squelette en place dans `backend/` (paquet `fr.crevure.shop`) :
 | `GET /api/composants?type=cpu` | ✅ filtre optionnel sur le code de la catégorie (`cpu`, `video-card`…). Un type inconnu donne une page vide |
 | `GET /api/composants/{id}` | ✅ détail d'une pièce, 404 si elle est introuvable, inactive ou sans prix |
 
-La liste et le détail ne renvoient que les pièces **actives avec un prix** : le service `ComposantService` écarte les autres. Chaque pièce porte un champ `type` (code de la catégorie) en plus de `categorie` (libellé).
+La liste et le détail ne renvoient que les pièces **actives avec un prix** : le service `ServiceComposantImpl` écarte les autres. Chaque pièce porte un champ `type` (code de la catégorie) en plus de `categorie` (libellé).
+
+Organisation du catalogue : `controllers` (routes et gestion des erreurs), `services` (règles), `repository` (accès à la base), `models/entities` (tables) et `dtos` (objets renvoyés en JSON).
+
+**Format des erreurs** : pour toutes les routes, `/api/ia/prompt` comprise, `GlobalExceptionHandler` renvoie les requêtes invalides (400) et les ressources introuvables (404) au format standard `ProblemDetail` (`application/problem+json`). Exemple :
+
+```json
+{ "title": "Not Found", "status": 404, "detail": "Composant introuvable : 99", "instance": "/api/composants/99" }
+```
 
 Lancer sur un PC : base démarrée avec `docker compose up -d postgres`, puis `./mvnw spring-boot:run` dans `backend/`. Les identifiants par défaut sont ceux du `.env.example`.
 
