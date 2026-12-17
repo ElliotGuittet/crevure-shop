@@ -15,7 +15,10 @@ public class ComposantService {
         this.repository = repository;
     }
 
-    public Page<ComposantDto> lister(Pageable pageable) {
-        return repository.findByActifTrueAndPrixIsNotNull(pageable).map(ComposantDto::depuis);
+    public Page<ComposantDto> lister(String type, Pageable pageable) {
+        Page<Composant> composants = (type == null || type.isBlank())
+                ? repository.findByActifTrueAndPrixIsNotNull(pageable)
+                : repository.findByActifTrueAndPrixIsNotNullAndCategorieCode(type, pageable);
+        return composants.map(ComposantDto::depuis);
     }
 }

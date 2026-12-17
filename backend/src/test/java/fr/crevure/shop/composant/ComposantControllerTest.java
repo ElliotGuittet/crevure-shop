@@ -13,6 +13,8 @@ import java.math.BigDecimal;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -31,13 +33,26 @@ class ComposantControllerTest {
     void renvoieLesComposantsPageParPage() throws Exception {
         var processeur = new Categorie((short) 1, "cpu", "Processeur", true, (short) 1);
         var cpu = new Composant(1L, processeur, "Ryzen 5 7600", "AMD", new BigDecimal("199.99"), true);
-        when(service.lister(any(Pageable.class)))
+        when(service.lister(isNull(), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(ComposantDto.depuis(cpu)), PageRequest.of(0, 50), 1));
 
         mockMvc.perform(get("/api/composants"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].nom").value("Ryzen 5 7600"))
                 .andExpect(jsonPath("$.content[0].categorie").value("Processeur"))
+                .andExpect(jsonPath("$.content[0].type").value("cpu"))
                 .andExpect(jsonPath("$.page.totalElements").value(1));
+    }
+
+    @Test
+    void transmetLeFiltreTypeAuService() throws Exception {
+        var processeur = new Categorie((short) 1, "cpu", "Processeur", true, (short) 1);
+        var cpu = new Composant(1L, processeur, "Ryzen 5 7600", "AMD", new BigDecimal("199.99"), true);
+        when(service.lister(eq("cpu"), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(ComposantDto.depuis(cpu)), PageRequest.of(0, 50), 1));
+
+        mockMvc.perform(get("/api/composants").param("type", "cpu"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].type").value("cpu"));
     }
 }
