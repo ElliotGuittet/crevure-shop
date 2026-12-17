@@ -32,7 +32,7 @@ export default function Layout() {
         <Outlet />
       </main>
       <footer className={styles.pied}>
-        Boutique fictive · Projet de formation · Prix en dollars (PCPartPicker, juillet 2025)
+        Boutique fictive · Projet de formation · Prix indicatifs en euros
       </footer>
     </>
   )

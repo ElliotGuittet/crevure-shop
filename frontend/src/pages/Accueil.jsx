@@ -101,7 +101,7 @@ export default function Accueil() {
             value={budget}
             onChange={(e) => setBudget(e.target.value)}
           />
-          <span className={styles.devise}>$</span>
+          <span className={styles.devise}>€</span>
         </div>
         <div className={styles.raccourcis}>
           {BUDGETS.map((b) => (
