@@ -1,11 +1,171 @@
-body { font-family: system-ui, sans-serif; margin: 0; background: #f6f6f6; color: #222; }
-main { max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
-table { width: 100%; border-collapse: collapse; background: #fff; }
-th, td { padding: 0.5rem 0.75rem; border-bottom: 1px solid #e3e3e3; text-align: left; }
-th { background: #222; color: #fff; }
-.prix { text-align: right; white-space: nowrap; }
-nav { display: flex; gap: 1rem; align-items: center; justify-content: center; margin: 1rem 0; }
-.erreur { color: #b00020; }
+/* Thème sombre par défaut, thème clair via [data-ambiance="clair"] sur <html>. */
+:root,
+[data-ambiance='sombre'] {
+  --fond: #0b0b14;
+  --fond-2: #12121f;
+  --surface: #181829;
+  --surface-2: #20203a;
+  --bordure: #2c2c4a;
+  --texte: #ecebff;
+  --texte-doux: #9a99bd;
+  --accent: #a855f7;
+  --accent-2: #22d3ee;
+  --degrade: linear-gradient(135deg, var(--accent), var(--accent-2));
+  --lueur: 0 0 24px rgb(168 85 247 / 0.35);
+  --succes: #34d399;
+  --alerte: #fbbf24;
+  --erreur: #f87171;
+  --ombre: 0 8px 30px rgb(0 0 0 / 0.45);
+  color-scheme: dark;
+}
+
+[data-ambiance='clair'] {
+  --fond: #f6f5fb;
+  --fond-2: #eeedf7;
+  --surface: #ffffff;
+  --surface-2: #f2f0fa;
+  --bordure: #dcd9ee;
+  --texte: #1a1830;
+  --texte-doux: #5d5a7a;
+  --accent: #7c3aed;
+  --accent-2: #0891b2;
+  --lueur: 0 0 0 transparent;
+  --succes: #059669;
+  --alerte: #b45309;
+  --erreur: #dc2626;
+  --ombre: 0 8px 24px rgb(30 20 80 / 0.08);
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background: var(--fond);
+  color: var(--texte);
+  line-height: 1.5;
+  transition: background 0.25s, color 0.25s;
+}
+
+a {
+  color: var(--accent-2);
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.15;
+  margin: 0 0 0.5em;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+input,
+select {
+  background: var(--surface-2);
+  border: 1px solid var(--bordure);
+  border-radius: 10px;
+  padding: 0.65rem 0.85rem;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+input:focus,
+select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgb(168 85 247 / 0.25);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1px solid var(--bordure);
+  background: var(--surface-2);
+  border-radius: 10px;
+  padding: 0.65rem 1.1rem;
+  cursor: pointer;
+  text-decoration: none;
+  color: var(--texte);
+  font-weight: 600;
+  transition: transform 0.1s, box-shadow 0.15s, border-color 0.15s;
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-principal {
+  background: var(--degrade);
+  border: none;
+  color: #fff;
+  box-shadow: var(--lueur);
+}
+
+.btn-principal:hover:not(:disabled) {
+  box-shadow: 0 0 32px rgb(34 211 238 / 0.45);
+}
+
+.texte-degrade {
+  background: var(--degrade);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.carte {
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: 16px;
+  box-shadow: var(--ombre);
+}
+
+.badge {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--bordure);
+  color: var(--texte-doux);
+}
+
+.badge-accent {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.bandeau-simule {
+  font-size: 0.85rem;
+  padding: 0.6rem 1rem;
+  border-radius: 10px;
+  border: 1px dashed var(--alerte);
+  color: var(--alerte);
+  margin-bottom: 1.25rem;
+}
+
+/* Barre de test IA (/test-ia) */
 .prompt form { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
-.prompt input { flex: 1; padding: 0.5rem; }
-.reponse { background: #fff; padding: 0.75rem; white-space: pre-wrap; }
+.prompt input { flex: 1; }
+.reponse { background: var(--surface); border: 1px solid var(--bordure); border-radius: 10px; padding: 0.75rem; white-space: pre-wrap; }
