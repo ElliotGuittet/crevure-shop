@@ -1,4 +1,4 @@
-package fr.crevure.shop.composant.commons;
+package fr.crevure.shop.models.entities.common;
 
 import jakarta.persistence.*;
 import lombok.Getter;

@@ -1,0 +1,35 @@
+package fr.crevure.shop.controllers;
+
+import fr.crevure.shop.dtos.ComposantDto;
+import fr.crevure.shop.dtos.assemblers.ComposantAssembler;
+import fr.crevure.shop.services.IServiceComposant;
+import fr.crevure.shop.services.exception.ResourceNotFoundException;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/composants")
+@RequiredArgsConstructor
+public class ComposantController {
+
+    private final IServiceComposant service;
+    private final ComposantAssembler assembler;
+
+    @GetMapping
+    public Page<ComposantDto> lister(@PageableDefault(size = 50, sort = "id") Pageable pageable) {
+        return service.findAll(pageable).map(assembler::toDto);
+    }
+
+    @GetMapping("/{id}")
+    public ComposantDto detail(@PathVariable Long id) {
+        return service.findByID(id)
+                .map(assembler::toDto)
+                .orElseThrow(() -> new ResourceNotFoundException("Composant introuvable : " + id));
+    }
+}

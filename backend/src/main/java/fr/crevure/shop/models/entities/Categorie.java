@@ -1,4 +1,4 @@
-package fr.crevure.shop.composant;
+package fr.crevure.shop.models.entities;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
