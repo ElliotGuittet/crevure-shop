@@ -43,4 +43,9 @@ public class Composant extends AbstractPersistableWithIdSetter<Long> {
     @Setter
     @Column(name = "actif", nullable = false)
     private boolean actif;
+
+    @Getter
+    @Setter
+    @Column(name = "image_url")
+    private String imageUrl;
 }

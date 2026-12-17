@@ -85,7 +85,9 @@ GUITTET crée la structure de la base et la remplit avec la migration `backend/s
 - **Caractéristiques** : BuildCores OpenDB (https://github.com/buildcores/buildcores-open-db), licence CC BY-NC-SA 4.0, version source 96839842, avec sélection et conversion au format du projet. Autres sources : TopAchat et `docyx/pc-part-dataset` (MIT).
 - **Licence BuildCores** : créditer la source, signaler les modifications, pas d'usage commercial, et garder la même licence pour les données adaptées.
 
-Limites constatées : `image_url` est vide partout, et la hauteur du ventirad comme la hauteur maximale acceptée par le boîtier sont seulement dans `specs`, sans colonne `compat_*`.
+Les migrations `V3__images_composants.sql` et `V4__images_complementaires.sql` renseignent `image_url` pour 795 pièces : photos liées depuis TopAchat. Les autres pièces affichent un pictogramme.
+
+Limite constatée : la hauteur du ventirad comme la hauteur maximale acceptée par le boîtier sont seulement dans `specs`, sans colonne `compat_*`.
 
 Les données fictives ont été supprimées.
 
@@ -115,7 +117,7 @@ Une présentation orale et une démonstration, le vendredi 18 décembre 2026. Au
 
 ## État actuel
 
-Le dépôt contient un backend Spring Boot (`GET /api/composants`, barre de prompt de test sur Ollama), un frontend React, le `docker-compose.yml` et le déploiement automatisé sur la VM. La base est remplie avec les 800 composants, et les routes de conseil (`/api/conseil/...`) ne sont pas codées.
+Le dépôt contient un backend Spring Boot (`GET /api/composants`, fiche et avis de l'IA par pièce, routes de conseil `/api/conseil/budget` et `/api/conseil/completer`, barre de prompt de test sur Ollama), un frontend React, le `docker-compose.yml` et le déploiement automatisé sur la VM. La base est remplie avec les 800 composants.
 
 ## À définir
 

@@ -1,0 +1,125 @@
+.fil {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+  font-size: 0.9rem;
+  color: var(--texte-doux);
+}
+
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 2rem;
+  align-items: start;
+}
+
+@media (max-width: 820px) {
+  .page {
+    grid-template-columns: 1fr;
+  }
+}
+
+.visuel {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  background: #fff;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  color: #6b7280;
+  overflow: hidden;
+}
+
+.photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 1.5rem;
+}
+
+.nom {
+  margin: 0.3rem 0 0.75rem;
+  font-size: clamp(1.6rem, 3.5vw, 2.2rem);
+}
+
+.prix {
+  font-size: 2.2rem;
+  line-height: 1.2;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 1.25rem 0 2rem;
+}
+
+.avis {
+  margin: 0 0 2rem;
+  padding: 1rem 1.25rem;
+  background: var(--surface-2);
+  border-left: 3px solid var(--accent);
+}
+
+.avis h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.1rem;
+}
+
+.avis p {
+  margin: 0;
+}
+
+.attente {
+  color: var(--texte-doux);
+  animation: clignote 1.4s ease-in-out infinite;
+}
+
+.note {
+  margin-top: 0.5rem !important;
+  font-size: 0.8rem;
+  color: var(--texte-doux);
+}
+
+@keyframes clignote {
+  50% { opacity: 0.4; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .attente { animation: none; }
+}
+
+.titreFiche {
+  font-size: 1.35rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--texte);
+}
+
+.fiche {
+  margin: 0;
+}
+
+.ligne {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 1rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--bordure);
+}
+
+.ligne dt {
+  color: var(--texte-doux);
+}
+
+.ligne dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.vide {
+  text-align: center;
+  padding: 3rem 1rem;
+}

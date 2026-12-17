@@ -15,6 +15,7 @@ public class ComposantAssembler {
                 .marque(composant.getMarque())
                 .nom(composant.getNom())
                 .prix(composant.getPrix())
+                .imageUrl(composant.getImageUrl())
                 .build();
     }
 }

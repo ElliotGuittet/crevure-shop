@@ -1,19 +1,28 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { CATEGORIES } from '../api/categories'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { CATEGORIES, categorieParLibelle } from '../api/categories'
 import { demanderConseil, listerComposants } from '../api/client'
+import CarteComposant from '../components/CarteComposant'
 import GenerationEnCours from '../components/GenerationEnCours'
+import Icone from '../components/Icone'
 import { formaterPrix } from '../utils/format'
 import styles from './Accueil.module.css'
 
 const BUDGETS = [600, 1000, 1500, 2500]
 
+function prixMedian(pieces) {
+  const triees = [...pieces].sort((a, b) => a.prix - b.prix)
+  return triees[Math.floor(triees.length / 2)]
+}
+
 export default function Accueil() {
   const navigate = useNavigate()
-  const [mode, setMode] = useState('budget')
+  const pieceAjoutee = useLocation().state?.ajouter
+  const codeAjoute = pieceAjoutee && categorieParLibelle(pieceAjoutee.categorie)?.code
+  const [mode, setMode] = useState(codeAjoute ? 'pieces' : 'budget')
   const [budget, setBudget] = useState(1000)
   const [composants, setComposants] = useState([])
-  const [choix, setChoix] = useState({})
+  const [choix, setChoix] = useState(codeAjoute ? { [codeAjoute]: String(pieceAjoutee.id) } : {})
   const [enCours, setEnCours] = useState(false)
   const [erreur, setErreur] = useState(null)
 
@@ -30,12 +39,23 @@ export default function Accueil() {
     return groupes
   }, [composants])
 
+  const selection = useMemo(
+    () => CATEGORIES.map((cat) => parCategorie[cat.libelle]).filter(Boolean).map(prixMedian),
+    [parCategorie],
+  )
+
   const piecesChoisies = Object.values(choix).filter(Boolean).map(Number)
-  const totalImpose = piecesChoisies
-    .map((id) => composants.find((c) => c.id === id)?.prix ?? 0)
-    .reduce((a, b) => a + b, 0)
+  const detailChoisies = piecesChoisies.map((id) => composants.find((c) => c.id === id)).filter(Boolean)
+  const totalImpose = detailChoisies.reduce((total, c) => total + (c.prix ?? 0), 0)
 
   const peutEnvoyer = budget > 0 && (mode === 'budget' || piecesChoisies.length > 0)
+
+  function ajouter(composant) {
+    const code = categorieParLibelle(composant.categorie)?.code
+    if (!code) return
+    setMode('pieces')
+    setChoix({ ...choix, [code]: String(composant.id) })
+  }
 
   async function envoyer(e) {
     e.preventDefault()
@@ -48,7 +68,9 @@ export default function Accueil() {
       })
       navigate(`/config/${resultat.reference}`)
     } catch (err) {
-      setErreur(`L'IA n'a pas pu générer de configuration (${err.message}). Réessaie dans un instant.`)
+      setErreur(err.status === 400 && err.detail
+        ? err.detail
+        : `L'IA n'a pas pu générer de configuration (${err.message}). Réessaie dans un instant.`)
       setEnCours(false)
     }
   }
@@ -56,117 +78,149 @@ export default function Accueil() {
   if (enCours) return <GenerationEnCours />
 
   return (
-    <>
-      <section className={styles.hero}>
-        <h1 className={styles.titre}>
-          Ton PC sur mesure, <span className="texte-degrade">conseillé par l'IA</span>
-        </h1>
-        <p className={styles.sousTitre}>
-          Donne ton budget, ou les pièces que tu as déjà choisies : notre IA complète la config
-          avec des pièces réelles et compatibles, et t'explique ses choix.
-        </p>
-      </section>
+    <div className={styles.page}>
+      <aside className={styles.colonne}>
+        <form className={`carte ${styles.configurateur}`} onSubmit={envoyer}>
+          <div className={styles.tete}>
+            <p className="surtitre">Configurateur assisté</p>
+            <h1 className={styles.titre}>Ton PC, monté pièce par pièce</h1>
+            {mode === 'budget' && <p className={styles.intro}>
+              Donne un budget ou les pièces que tu as déjà. On complète avec des pièces du catalogue,
+              compatibles entre elles, et l'IA t'explique ses choix.
+            </p>}
+          </div>
 
-      <form className={`carte ${styles.formulaire}`} onSubmit={envoyer}>
-        <div className={styles.onglets} role="tablist">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === 'budget'}
-            className={`${styles.onglet} ${mode === 'budget' ? styles.ongletActif : ''}`}
-            onClick={() => setMode('budget')}
-          >
-            💰 J'ai un budget
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === 'pieces'}
-            className={`${styles.onglet} ${mode === 'pieces' ? styles.ongletActif : ''}`}
-            onClick={() => setMode('pieces')}
-          >
-            🧩 J'ai déjà des pièces
-          </button>
-        </div>
-
-        <label className={styles.label} htmlFor="budget">
-          {mode === 'budget' ? 'Ton budget total' : 'Budget restant pour compléter'}
-        </label>
-        <div className={styles.champBudget}>
-          <input
-            id="budget"
-            type="number"
-            min="1"
-            step="1"
-            value={budget}
-            onChange={(e) => setBudget(e.target.value)}
-          />
-          <span className={styles.devise}>€</span>
-        </div>
-        <div className={styles.raccourcis}>
-          {BUDGETS.map((b) => (
+          <div className={styles.onglets} role="tablist">
             <button
               type="button"
-              key={b}
-              className={`${styles.raccourci} ${Number(budget) === b ? styles.raccourciActif : ''}`}
-              onClick={() => setBudget(b)}
+              role="tab"
+              aria-selected={mode === 'budget'}
+              className={`${styles.onglet} ${mode === 'budget' ? styles.ongletActif : ''}`}
+              onClick={() => setMode('budget')}
             >
-              {formaterPrix(b)}
+              J'ai un budget
             </button>
-          ))}
-        </div>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'pieces'}
+              className={`${styles.onglet} ${mode === 'pieces' ? styles.ongletActif : ''}`}
+              onClick={() => setMode('pieces')}
+            >
+              J'ai déjà des pièces
+            </button>
+          </div>
 
-        {mode === 'pieces' && (
-          <>
-            <div className={styles.pieces}>
-              {CATEGORIES.map((cat) => (
-                <label key={cat.code} className={styles.piece}>
-                  <span>{cat.icone} {cat.libelle}</span>
-                  <select
-                    value={choix[cat.code] ?? ''}
-                    onChange={(e) => setChoix({ ...choix, [cat.code]: e.target.value })}
-                  >
-                    <option value="">L'IA choisit</option>
-                    {(parCategorie[cat.libelle] ?? []).map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.marque} {c.nom} · {formaterPrix(c.prix)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+          <div className={styles.corps}>
+            <label className={styles.label} htmlFor="budget">
+              {mode === 'budget' ? 'Budget total' : 'Budget restant pour compléter'}
+            </label>
+            <div className={styles.champBudget}>
+              <input
+                id="budget"
+                type="number"
+                min="1"
+                step="1"
+                value={budget}
+                onChange={(e) => setBudget(e.target.value)}
+              />
+              <span className={styles.devise}>€ TTC</span>
+            </div>
+            <div className={styles.raccourcis}>
+              {BUDGETS.map((b) => (
+                <button
+                  type="button"
+                  key={b}
+                  className={`${styles.raccourci} ${Number(budget) === b ? styles.raccourciActif : ''}`}
+                  onClick={() => setBudget(b)}
+                >
+                  {b.toLocaleString('fr-FR')} €
+                </button>
               ))}
             </div>
-            <p className={styles.recap}>
-              {piecesChoisies.length
-                ? `${piecesChoisies.length} pièce(s) imposée(s) pour ${formaterPrix(totalImpose)}.`
-                : 'Choisis au moins une pièce : l’IA complète le reste.'}
-            </p>
-          </>
-        )}
 
-        {erreur && <p className={styles.erreur}>{erreur}</p>}
+            {mode === 'pieces' && (
+              <div className={styles.pieces}>
+                {CATEGORIES.map((cat) => {
+                  const choisie = composants.find((c) => String(c.id) === choix[cat.code])
+                  return (
+                    <div key={cat.code} className={`${styles.piece} ${choisie ? styles.pieceChoisie : ''}`}>
+                      <div className={`vignette ${styles.pieceVisuel}`}>
+                        {choisie?.imageUrl
+                          ? <img src={choisie.imageUrl} alt="" className={styles.miniature} />
+                          : <Icone nom={cat.code} taille={18} />}
+                      </div>
+                      <label className={styles.pieceChamp}>
+                        <span>{cat.libelle}</span>
+                        <select
+                          value={choix[cat.code] ?? ''}
+                          onChange={(e) => setChoix({ ...choix, [cat.code]: e.target.value })}
+                        >
+                          <option value="">L'IA choisit</option>
+                          {(parCategorie[cat.libelle] ?? []).map((c) => (
+                            <option key={c.id} value={c.id}>
+                              {c.nom} · {formaterPrix(c.prix)}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    </div>
+                  )
+                })}
+                <div className={styles.depense}>
+                  <span>Déjà dépensé · {detailChoisies.length} pièce(s)</span>
+                  <span className="prix">{formaterPrix(totalImpose)}</span>
+                </div>
+              </div>
+            )}
 
-        <div className={styles.actions}>
-          <button className="btn btn-principal" disabled={!peutEnvoyer}>
-            ✨ Générer ma config
-          </button>
-        </div>
-      </form>
+            {erreur && <p className={styles.erreur} role="alert">{erreur}</p>}
 
-      <section className={styles.atouts}>
-        <div className={`carte ${styles.atout}`}>
-          <h3>🔍 Pièces réelles</h3>
-          <p>L'IA choisit uniquement dans notre catalogue, jamais de pièce inventée.</p>
+            <button className={`btn btn-principal ${styles.generer}`} disabled={!peutEnvoyer}>
+              Générer ma configuration
+            </button>
+            {mode === 'budget' && (
+            <ul className={styles.garanties}>
+              <li>Uniquement des pièces réelles du catalogue</li>
+              <li>Compatibilité et total vérifiés par la boutique</li>
+              <li>Chaque choix expliqué en français</li>
+            </ul>
+            )}
+          </div>
+        </form>
+
+      </aside>
+
+      <section className={styles.catalogue}>
+        <div className={styles.catalogueTete}>
+          <div>
+            <h2>Dans le catalogue</h2>
+            <p>Une pièce de milieu de gamme par catégorie</p>
+          </div>
+          <Link to="/catalogue">Tout voir</Link>
         </div>
-        <div className={`carte ${styles.atout}`}>
-          <h3>🧮 Prix vérifiés</h3>
-          <p>Le total est recalculé à partir de la base, pas par le modèle.</p>
-        </div>
-        <div className={`carte ${styles.atout}`}>
-          <h3>💬 Choix expliqués</h3>
-          <p>Chaque config arrive avec une explication en français.</p>
+        <div className="grille-produits">
+          {selection.map((c) => {
+            const dejaAjoutee = piecesChoisies.includes(c.id)
+            return (
+              <CarteComposant
+                key={c.id}
+                composant={c}
+                action={
+                  <button
+                    type="button"
+                    className="btn btn-contour"
+                    onClick={() => ajouter(c)}
+                    disabled={dejaAjoutee}
+                  >
+                    {dejaAjoutee ? 'Ajoutée' : 'Ajouter'}
+                  </button>
+                }
+              />
+            )
+          })}
         </div>
       </section>
-    </>
+    </div>
   )
 }
