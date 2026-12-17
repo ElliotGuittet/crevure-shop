@@ -18,6 +18,7 @@ final class Rallonge {
             motif("budget[^.,;!?\\d]{0,30}?(?:augment\\p{L}*|mont\\p{L}*)\\s+de\\s+" + MONTANT),
             motif("(?:augment\\p{L}*|mont\\p{L}*)\\s+(?:le|mon)\\s+budget\\s+de\\s+" + MONTANT),
             motif("ajout\\p{L}*\\s+" + MONTANT + "\\s+(?:au|à mon|a mon)\\s+budget"),
+            motif("(?:\\bplus|\\+)\\s*" + MONTANT),
             motif(MONTANT + "\\s+(?:de\\s+plus|en\\s+plus|suppl[ée]mentaires?)"));
 
     private static final Pattern NOUVEAU_TOTAL =

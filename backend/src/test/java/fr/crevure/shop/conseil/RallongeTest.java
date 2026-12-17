@@ -15,7 +15,8 @@ class RallongeTest {
             "augmente le budget de 200€ | 140000",
             "ajoute 200 € au budget | 140000",
             "j'ai 200 € de plus | 140000",
-            "mon budget passe à 1 500 € | 150000"
+            "mon budget passe à 1 500 € | 150000",
+            "je veux un processeur Intel, plus 200 € | 140000"
     })
     void litLaHausseDeBudget(String message, long attendu) {
         assertThat(Rallonge.nouveauBudget(message, 1200_00)).hasValue(attendu);

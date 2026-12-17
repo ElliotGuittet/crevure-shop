@@ -44,6 +44,100 @@ class Affineur {
         return changerPiece(config, imposes, budget, moinsCher, type, catalogue, budgetAugmente);
     }
 
+    /** Change la marque du processeur ou la puce de la carte graphique, en gardant les autres marques. */
+    Map<String, Piece> changerMarques(Map<String, Piece> config, Set<Long> imposes, long budget,
+                                      Map<String, String> demandees, List<Piece> catalogue) {
+        Map<String, String> aChanger = new LinkedHashMap<>(demandees);
+        aChanger.entrySet().removeIf(e -> config.containsKey(e.getKey())
+                && Marques.de(config.get(e.getKey())).equalsIgnoreCase(e.getValue()));
+        if (aChanger.isEmpty()) {
+            throw new InvalidRequestException("La configuration respecte déjà cette marque.");
+        }
+        for (String type : aChanger.keySet()) {
+            Piece actuelle = config.get(type);
+            if (actuelle != null && imposes.contains(actuelle.id())) {
+                throw new InvalidRequestException("Tu as choisi toi-même %s : je ne la remplace pas."
+                        .formatted(actuelle.nom()));
+            }
+        }
+        Map<String, String> marques = marquesDe(config);
+        marques.putAll(aChanger);
+        List<Piece> filtre = avecMarques(catalogue, marques);
+        if (!aChanger.containsKey(Categories.CPU)) {
+            return changerCarteGraphique(config, budget, aChanger.get(Categories.GPU), filtre);
+        }
+        List<Piece> imposees = config.values().stream().filter(p -> imposes.contains(p.id())).toList();
+        // ces pièces ne dépendent pas du processeur : on essaie de les garder
+        List<String> independantes = List.of(Categories.GPU, Categories.STOCKAGE, Categories.BOITIER,
+                Categories.ALIMENTATION);
+        List<Piece> gardees = config.values().stream()
+                .filter(p -> imposes.contains(p.id())
+                        || independantes.contains(p.type()) && !aChanger.containsKey(p.type()))
+                .toList();
+        String refus = "Je ne trouve pas de configuration avec ces marques dans ce budget.";
+        Map<String, Piece> nouvelle;
+        try {
+            nouvelle = moteur.composer(budget, gardees, filtre);
+        } catch (InvalidRequestException e) {
+            try {
+                nouvelle = moteur.composer(budget, imposees, filtre);
+            } catch (InvalidRequestException impossible) {
+                throw new InvalidRequestException(refus);
+            }
+        }
+        if (aChanger.containsKey(Categories.GPU) && !nouvelle.containsKey(Categories.GPU)) {
+            throw new InvalidRequestException(refus);
+        }
+        return nouvelle;
+    }
+
+    /** Seule la carte graphique change. */
+    private static Map<String, Piece> changerCarteGraphique(Map<String, Piece> config, long budget, String marque,
+                                                            List<Piece> filtre) {
+        Map<String, Piece> autres = new LinkedHashMap<>(config);
+        Piece actuelle = autres.remove(Categories.GPU);
+        List<Piece> compatibles = filtre.stream()
+                .filter(p -> p.type().equals(Categories.GPU))
+                .filter(p -> Compatibilite.probleme(p, autres.values()).isEmpty())
+                .toList();
+        if (compatibles.isEmpty()) {
+            throw new InvalidRequestException(
+                    "Aucune carte graphique %s ne convient à tes autres pièces (boîtier, alimentation)."
+                            .formatted(marque));
+        }
+        long disponible = budget - MoteurConfiguration.total(autres);
+        List<Piece> abordables = compatibles.stream().filter(p -> p.centimes() <= disponible).toList();
+        if (abordables.isEmpty()) {
+            long manque = compatibles.stream().mapToLong(Piece::centimes).min().orElseThrow() - disponible;
+            throw new InvalidRequestException(
+                    "Il manque %s € pour une carte graphique %s. Ajoute du budget ou baisse une autre pièce."
+                            .formatted(BigDecimal.valueOf(manque, 2).toPlainString().replace('.', ','), marque));
+        }
+        long vise = actuelle == null ? Long.MAX_VALUE : actuelle.centimes() * HAUSSE_VISEE_POURCENT / 100;
+        Piece choix = abordables.stream().filter(p -> p.centimes() <= vise).max(PAR_VALEUR)
+                .orElseGet(() -> abordables.stream().min(PAR_PRIX).orElseThrow());
+        Map<String, Piece> nouvelle = new LinkedHashMap<>(config);
+        nouvelle.put(Categories.GPU, choix);
+        return nouvelle;
+    }
+
+    private static Map<String, String> marquesDe(Map<String, Piece> config) {
+        Map<String, String> marques = new LinkedHashMap<>();
+        for (String type : List.of(Categories.CPU, Categories.GPU)) {
+            if (config.containsKey(type)) {
+                marques.put(type, Marques.de(config.get(type)));
+            }
+        }
+        return marques;
+    }
+
+    private static List<Piece> avecMarques(List<Piece> catalogue, Map<String, String> marques) {
+        return catalogue.stream()
+                .filter(p -> !marques.containsKey(p.type()) || marques.get(p.type()).isEmpty()
+                        || Marques.de(p).equalsIgnoreCase(marques.get(p.type())))
+                .toList();
+    }
+
     private Map<String, Piece> toutRecomposer(Map<String, Piece> config, Set<Long> imposes, long budget,
                                               boolean moinsCher, List<Piece> catalogue) {
         List<Piece> imposees = config.values().stream().filter(p -> imposes.contains(p.id())).toList();
@@ -54,7 +148,7 @@ class Affineur {
                 : "La configuration utilise déjà au mieux ton budget. Cite la pièce à améliorer.";
         Map<String, Piece> nouvelle;
         try {
-            nouvelle = moteur.composer(cible, imposees, catalogue);
+            nouvelle = moteur.composer(cible, imposees, avecMarques(catalogue, marquesDe(config)));
         } catch (InvalidRequestException e) {
             throw new InvalidRequestException(refus);
         }

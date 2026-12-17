@@ -39,8 +39,11 @@ public class AffinageService {
         Set<Long> imposes = Set.copyOf(demande.imposeesOuVide());
         Map<String, Piece> actuelle = relire(demande.pieces(), pieces);
 
-        Consigne consigne = interprete.interpreter(reference, demande.message());
-        Map<String, Piece> nouvelle = affineur.affiner(actuelle, imposes, budget, consigne, pieces, rallonge.isPresent());
+        Map<String, String> marques = Marques.demandees(demande.message());
+        Map<String, Piece> nouvelle = !marques.isEmpty()
+                ? affineur.changerMarques(actuelle, imposes, budget, marques, pieces)
+                : affineur.affiner(actuelle, imposes, budget,
+                        interprete.interpreter(reference, demande.message()), pieces, rallonge.isPresent());
 
         List<Piece> triees = nouvelle.values().stream()
                 .sorted(Comparator.comparingInt(p -> Categories.TOUTES.indexOf(p.type())))

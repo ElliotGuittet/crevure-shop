@@ -49,12 +49,26 @@ class AffineurTest {
                 .isInstanceOf(InvalidRequestException.class);
     }
 
+    @Test
+    void changeLaPuceDeLaCarteGraphique() {
+        Piece radeon = carte(4, "Radeon", "350");
+
+        assertThat(affineur.changerMarques(config, Set.of(), 400_00, Map.of(GPU, "AMD"), List.of(moyen, radeon))
+                .get(GPU)).isEqualTo(radeon);
+        assertThatThrownBy(() -> affineur.changerMarques(config, Set.of(), 300_00, Map.of(GPU, "AMD"),
+                List.of(moyen, radeon))).hasMessageContaining("Il manque 50,00 €");
+    }
+
     private Map<String, Piece> affiner(Consigne.Sens sens, long budget, Set<Long> imposes) {
         return affineur.affiner(config, imposes, budget, new Consigne(CARTE_GRAPHIQUE, sens), catalogue, false);
     }
 
     private static Piece gpu(long id, String prix) {
-        return new Piece(id, GPU, "Carte graphique", "Marque", "GPU " + id, new BigDecimal(prix), null, null,
+        return carte(id, "GPU", prix);
+    }
+
+    private static Piece carte(long id, String puce, String prix) {
+        return new Piece(id, GPU, "Carte graphique", "Marque", puce + " " + id, new BigDecimal(prix), null, null,
                 Set.of(), null, null, Set.of(), 250, null, 100, null, null, null, false, null, null, "",
                 Double.parseDouble(prix));
     }
