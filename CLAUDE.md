@@ -105,7 +105,7 @@ Une présentation orale et une démonstration, le vendredi 18 décembre 2026. Au
 
 - Agile allégé : le projet est trop court pour appliquer toute la méthode.
 - Le groupe a carte blanche sur les outils et les moyens.
-- **Toutes les règles de l'équipe sont dans `CONTRIBUTING.md`** : Git, pull requests, relecture, suivi de l'avancement, documentation, archivage des prompts. Suis-les, y compris la mise à jour de `docs/avancement.md` sans attendre qu'on te le demande.
+- **Toutes les règles de l'équipe sont dans `CONTRIBUTING.md`** : Git, pull requests, relecture, suivi de l'avancement, documentation, archivage des prompts. Suis-les. L'avancement se suit sur le [board du projet](https://github.com/users/ElliotGuittet/projects/1).
 
 ## État actuel
 
