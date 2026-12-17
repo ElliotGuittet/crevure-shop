@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { CATEGORIES, ordreCategorie } from '../api/categories'
-import { lireConfiguration } from '../api/client'
+import { demanderMot, garderConfiguration, lireConfiguration } from '../api/client'
 import Affinage from '../components/Affinage'
 import CarteComposant from '../components/CarteComposant'
 import Icone from '../components/Icone'
@@ -16,8 +16,22 @@ function caracteristiques(piece) {
 export default function Resultat() {
   const { reference } = useParams()
   const [config, setConfig] = useState(() => lireConfiguration(reference))
-  // Le mot de l'IA porte sur la première proposition ; les changements suivants s'affichent dans l'affinage.
-  const [explicationInitiale] = useState(() => config?.explication)
+
+  // Après un changement de pièces, l’IA réécrit son mot ; une réponse devenue périmée est ignorée.
+  useEffect(() => {
+    if (!config?.motPerime) return
+    let actif = true
+    const terminer = (explication) => {
+      if (!actif) return
+      const maj = { ...config, explication, motPerime: false }
+      garderConfiguration(maj)
+      setConfig(maj)
+    }
+    demanderMot(config).then(terminer, () => terminer(config.explication))
+    return () => {
+      actif = false
+    }
+  }, [config])
 
   if (!config) {
     return (
@@ -96,7 +110,9 @@ export default function Resultat() {
           {!config.simulee && <Affinage config={config} onChange={setConfig} />}
           <div className={`carte ${styles.explication}`}>
             <h2>Le mot de l'IA</h2>
-            <p>{explicationInitiale?.replaceAll('**', '')}</p>
+            <p aria-live="polite">
+              {config.motPerime ? 'L’IA met à jour son mot…' : config.explication?.replaceAll('**', '')}
+            </p>
           </div>
         </aside>
       </div>

@@ -2,6 +2,7 @@ package fr.crevure.shop.conseil;
 
 import fr.crevure.shop.conseil.dto.ConseilDto;
 import fr.crevure.shop.conseil.dto.DemandeAffinage;
+import fr.crevure.shop.conseil.dto.DemandeMot;
 import fr.crevure.shop.conseil.dto.PieceConseilDto;
 import fr.crevure.shop.services.exceptions.InvalidRequestException;
 import org.springframework.stereotype.Service;
@@ -25,8 +26,11 @@ public class AffinageService {
     private final CatalogueConseil catalogue;
     private final InterpreteDemande interprete;
     private final Affineur affineur;
+    private final RedacteurExplication redacteur;
 
-    AffinageService(CatalogueConseil catalogue, InterpreteDemande interprete, Affineur affineur) {
+    AffinageService(CatalogueConseil catalogue, InterpreteDemande interprete, Affineur affineur,
+                    RedacteurExplication redacteur) {
+        this.redacteur = redacteur;
         this.catalogue = catalogue;
         this.interprete = interprete;
         this.affineur = affineur;
@@ -59,6 +63,14 @@ public class AffinageService {
                 triees.stream().map(p -> PieceConseilDto.depuis(p, imposes.contains(p.id()))).toList(),
                 BigDecimal.valueOf(MoteurConfiguration.total(nouvelle), 2),
                 annonce + resumer(actuelle, nouvelle));
+    }
+
+    /** Le mot de l'IA pour la configuration affichée. */
+    public String mot(DemandeMot demande) {
+        Map<String, Piece> config = relire(demande.pieces(), catalogue.pieces());
+        Set<Long> imposes = demande.imposees() == null ? Set.of() : Set.copyOf(demande.imposees());
+        return redacteur.expliquer(config.values(), imposes, demande.budget(),
+                BigDecimal.valueOf(MoteurConfiguration.total(config), 2));
     }
 
     /** La configuration envoyée par le navigateur est revérifiée : la base fait foi. */

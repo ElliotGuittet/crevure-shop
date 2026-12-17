@@ -78,8 +78,11 @@ export async function affinerConfiguration(config, message) {
       imposees: config.pieces.filter((p) => p.impose).map((p) => Number(p.id)),
     }),
   })
-  const nouvelle = { ...resultat, explication: config.explication }
-  sessionStorage.setItem(`config-${nouvelle.reference}`, JSON.stringify(nouvelle))
+  // le mot de l'IA est à réécrire dès que les pièces changent
+  const ids = (c) => c.pieces.map((p) => Number(p.id)).sort().join()
+  const motPerime = config.motPerime || ids(config) !== ids(resultat)
+  const nouvelle = { ...resultat, explication: config.explication, motPerime }
+  garderConfiguration(nouvelle)
   return { config: nouvelle, reponse: resultat.explication }
 }
 
@@ -97,4 +100,21 @@ export function lireEchanges(reference) {
 
 export function garderEchanges(reference, echanges) {
   sessionStorage.setItem(`echanges-${reference}`, JSON.stringify(echanges))
+}
+
+export function garderConfiguration(config) {
+  sessionStorage.setItem(`config-${config.reference}`, JSON.stringify(config))
+}
+
+export async function demanderMot(config) {
+  const { texte } = await appeler('/api/conseil/mot', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      budget: config.budget,
+      pieces: config.pieces.map((p) => Number(p.id)),
+      imposees: config.pieces.filter((p) => p.impose).map((p) => Number(p.id)),
+    }),
+  })
+  return texte
 }
