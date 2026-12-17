@@ -1,10 +1,8 @@
-package fr.crevure.shop.composant;
+package fr.crevure.shop.controllers;
 
-import fr.crevure.shop.controllers.ComposantController;
 import fr.crevure.shop.dtos.assemblers.ComposantAssembler;
 import fr.crevure.shop.models.entities.Categorie;
 import fr.crevure.shop.models.entities.Composant;
-import fr.crevure.shop.repository.ComposantRepository;
 import fr.crevure.shop.services.IServiceComposant;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +19,8 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -38,25 +38,50 @@ class ComposantControllerTest {
 
     @Test
     void renvoieLesComposantsPageParPage() throws Exception {
-        var processeur = new Categorie((short) 1, "cpu", "Processeur", true, (short) 1);
-        var cpu = new Composant(processeur, "Ryzen 5 7600", "AMD", new BigDecimal("199.90"), true);
-        cpu.setId(1L);
-
-        when(service.findAll(any(Pageable.class)))
-                .thenReturn(new PageImpl<>(List.of(cpu), PageRequest.of(0, 50), 1));
+        when(service.listerProposables(isNull(), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(processeur()), PageRequest.of(0, 50), 1));
 
         mockMvc.perform(get("/api/composants"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].nom").value("Ryzen 5 7600"))
                 .andExpect(jsonPath("$.content[0].categorie").value("Processeur"))
+                .andExpect(jsonPath("$.content[0].type").value("cpu"))
                 .andExpect(jsonPath("$.page.totalElements").value(1));
     }
 
     @Test
+    void transmetLeFiltreTypeAuService() throws Exception {
+        when(service.listerProposables(eq("cpu"), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(processeur()), PageRequest.of(0, 50), 1));
+
+        mockMvc.perform(get("/api/composants").param("type", "cpu"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].type").value("cpu"));
+    }
+
+    @Test
+    void renvoieLeDetailDUnComposant() throws Exception {
+        when(service.trouverProposable(1L)).thenReturn(Optional.of(processeur()));
+
+        mockMvc.perform(get("/api/composants/1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.nom").value("Ryzen 5 7600"))
+                .andExpect(jsonPath("$.type").value("cpu"));
+    }
+
+    @Test
     void detailInconnuRenvoie404() throws Exception {
-        when(service.findByID(99L)).thenReturn(Optional.empty());
+        when(service.trouverProposable(99L)).thenReturn(Optional.empty());
 
         mockMvc.perform(get("/api/composants/99"))
                 .andExpect(status().isNotFound());
+    }
+
+    private static Composant processeur() {
+        var categorie = new Categorie((short) 1, "cpu", "Processeur", true, (short) 1);
+        var cpu = new Composant(categorie, "Ryzen 5 7600", "AMD", new BigDecimal("199.99"), true);
+        cpu.setId(1L);
+        return cpu;
     }
 }

@@ -87,6 +87,8 @@ La VM n'est pas joignable depuis Internet : c'est elle qui va chercher les nouve
 
 Mise en place, une seule fois, sur la VM : `sh scripts/installer-deploiement.sh` (le proxy est lu dans le `.env`).
 
+Seul le code fusionné dans `master` est déployé. Avant la fusion, la CI construit les images Docker, démarre l'appli (sans Ollama) et vérifie que `/api/composants` répond (job « Démarrage complet »).
+
 Suivre les déploiements : `journalctl -u crevure-deploy -f`. Déployer tout de suite : `sudo systemctl start crevure-deploy`.
 
 Performances mesurées de `ministral-3:3b` sur la VM : **16,8 tokens/s** en génération, **149 tokens/s** en lecture du prompt, environ 30 s pour une réponse de 360 tokens. D'où le streaming et les réponses courtes conseillés plus bas.
@@ -144,7 +146,11 @@ Squelette en place dans `backend/` (paquet `fr.crevure.shop`) :
 
 | Route | État |
 |---|---|
-| `GET /api/composants?page=0&size=50` | ✅ toutes les pièces, page par page (50 par défaut) |
+| `GET /api/composants?page=0&size=50` | ✅ les pièces, page par page (50 par défaut) |
+| `GET /api/composants?type=cpu` | ✅ filtre optionnel sur le code de la catégorie (`cpu`, `video-card`…). Un type inconnu donne une page vide |
+| `GET /api/composants/{id}` | ✅ détail d'une pièce, 404 si elle est introuvable, inactive ou sans prix |
+
+La liste et le détail ne renvoient que les pièces **actives avec un prix** : le service `ComposantService` écarte les autres. Chaque pièce porte un champ `type` (code de la catégorie) en plus de `categorie` (libellé).
 
 Lancer sur un PC : base démarrée avec `docker compose up -d postgres`, puis `./mvnw spring-boot:run` dans `backend/`. Les identifiants par défaut sont ceux du `.env.example`.
 
@@ -152,8 +158,6 @@ Routes proposées (à valider par le groupe) :
 
 | Route | Rôle |
 |---|---|
-| `GET /api/composants?type=cpu` | Liste des pièces d'un type |
-| `GET /api/composants/{id}` | Détail d'une pièce |
 | `POST /api/conseil/budget` | Besoin 1 : `{ "budget": 1000 }` |
 | `POST /api/conseil/completer` | Besoin 2 : `{ "budget": 400, "pieces": [1, 2] }` |
 

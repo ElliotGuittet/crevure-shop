@@ -11,6 +11,7 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -22,13 +23,14 @@ public class ComposantController {
     private final ComposantAssembler assembler;
 
     @GetMapping
-    public Page<ComposantDto> lister(@PageableDefault(size = 50, sort = "id") Pageable pageable) {
-        return service.findAll(pageable).map(assembler::toDto);
+    public Page<ComposantDto> lister(@RequestParam(required = false) String type,
+                                     @PageableDefault(size = 50, sort = "id") Pageable pageable) {
+        return service.listerProposables(type, pageable).map(assembler::toDto);
     }
 
     @GetMapping("/{id}")
     public ComposantDto detail(@PathVariable Long id) {
-        return service.findByID(id)
+        return service.trouverProposable(id)
                 .map(assembler::toDto)
                 .orElseThrow(() -> new ResourceNotFoundException("Composant introuvable : " + id));
     }
