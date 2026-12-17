@@ -12,14 +12,14 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/composants")
 public class ComposantController {
 
-    private final ComposantRepository repository;
+    private final ComposantService service;
 
-    public ComposantController(ComposantRepository repository) {
-        this.repository = repository;
+    public ComposantController(ComposantService service) {
+        this.service = service;
     }
 
     @GetMapping
     public Page<ComposantDto> lireTout(@PageableDefault(size = 50, sort = "id", direction = Sort.Direction.ASC) Pageable pageable) {
-        return repository.findAll(pageable).map(ComposantDto::depuis);
+        return service.lister(pageable);
     }
 }

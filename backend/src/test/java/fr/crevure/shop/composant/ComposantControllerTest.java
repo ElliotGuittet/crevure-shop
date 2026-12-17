@@ -25,14 +25,14 @@ class ComposantControllerTest {
     private MockMvc mockMvc;
 
     @MockitoBean
-    private ComposantRepository repository;
+    private ComposantService service;
 
     @Test
     void renvoieLesComposantsPageParPage() throws Exception {
         var processeur = new Categorie((short) 1, "cpu", "Processeur", true, (short) 1);
         var cpu = new Composant(1L, processeur, "Ryzen 5 7600", "AMD", new BigDecimal("199.99"), true);
-        when(repository.findAll(any(Pageable.class)))
-                .thenReturn(new PageImpl<>(List.of(cpu), PageRequest.of(0, 50), 1));
+        when(service.lister(any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(ComposantDto.depuis(cpu)), PageRequest.of(0, 50), 1));
 
         mockMvc.perform(get("/api/composants"))
                 .andExpect(status().isOk())
