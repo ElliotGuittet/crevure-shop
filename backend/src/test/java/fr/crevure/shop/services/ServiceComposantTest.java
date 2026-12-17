@@ -48,7 +48,7 @@ class ServiceComposantTest {
 
     @Test
     void filtreParType() {
-        var page = service.listerProposables("memory", PageRequest.of(0, 100));
+        var page = service.listerProposables("memory", PageRequest.of(0, 1000));
 
         assertThat(page.getContent()).isNotEmpty().allMatch(c -> c.getCategorie().getCode().equals("memory"));
         assertThat(page.getContent()).extracting(Composant::getId).contains(ID_AUTRE_TYPE);
@@ -61,7 +61,7 @@ class ServiceComposantTest {
 
     @Test
     void ecarteLesComposantsSansPrixOuInactifs() {
-        var ids = service.listerProposables("cpu", PageRequest.of(0, 100)).getContent().stream()
+        var ids = service.listerProposables("cpu", PageRequest.of(0, 1000)).getContent().stream()
                 .map(Composant::getId).toList();
 
         assertThat(ids).contains(ID_VALIDE).doesNotContain(ID_SANS_PRIX, ID_INACTIF);

@@ -79,7 +79,7 @@ Le backend est une seule application. Il contient le catalogue, les règles de c
 
 ## Données
 
-GUITTET crée la structure de la base et la remplit à partir de `backend/src/main/resources/composants.json` : 800 composants, 100 pour chacune des 8 catégories.
+GUITTET crée la structure de la base et la remplit avec la migration `backend/src/main/resources/db/migration/V2__donnees_initial.sql` : 800 composants, 100 pour chacune des 8 catégories.
 
 - **Prix** : en euros TTC, relevés chez TopAchat. La date de chaque relevé est dans `specs.prix_releve_le`.
 - **Caractéristiques** : BuildCores OpenDB (https://github.com/buildcores/buildcores-open-db), licence CC BY-NC-SA 4.0, version source 96839842, avec sélection et conversion au format du projet. Autres sources : TopAchat et `docyx/pc-part-dataset` (MIT).
@@ -87,7 +87,7 @@ GUITTET crée la structure de la base et la remplit à partir de `backend/src/ma
 
 Limites constatées : `image_url` est vide partout, et la hauteur du ventirad comme la hauteur maximale acceptée par le boîtier sont seulement dans `specs`, sans colonne `compat_*`.
 
-Le fichier n'est pas encore importé : la base contient des données fictives (`R__donnees_fictives.sql`).
+Les données fictives ont été supprimées.
 
 ## VM de déploiement
 
@@ -115,7 +115,7 @@ Une présentation orale et une démonstration, le vendredi 18 décembre 2026. Au
 
 ## État actuel
 
-Le dépôt contient un backend Spring Boot (`GET /api/composants`, barre de prompt de test sur Ollama), un frontend React, le `docker-compose.yml` et le déploiement automatisé sur la VM. La base contient encore des données fictives, et les routes de conseil (`/api/conseil/...`) ne sont pas codées.
+Le dépôt contient un backend Spring Boot (`GET /api/composants`, barre de prompt de test sur Ollama), un frontend React, le `docker-compose.yml` et le déploiement automatisé sur la VM. La base est remplie avec les 800 composants, et les routes de conseil (`/api/conseil/...`) ne sont pas codées.
 
 ## À définir
 
