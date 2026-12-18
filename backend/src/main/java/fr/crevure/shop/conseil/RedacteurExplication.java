@@ -22,12 +22,11 @@ public class RedacteurExplication {
 
     private static final String CONSIGNES = """
             Tu es le conseiller de la boutique Crevure Shop. La boutique a déjà choisi et vérifié la configuration \
-            ci-dessous : tu ne la modifies pas, tu l'expliques au client.
+            ci-dessous. Écris un petit mot au client.
             Règles :
-            - Réponds en français, en un seul paragraphe de 4 à 6 phrases, sans titre ni liste.
-            - Cite seulement les pièces, prix et caractéristiques de la fiche. N'invente aucun chiffre.
-            - Explique où va l'essentiel du budget et pourquoi, ce que le client peut faire avec ce PC, \
-            et un point de compatibilité vérifié.
+            - Réponds en français, en 2 phrases courtes, sans titre, sans liste et sans mise en forme.
+            - Première phrase : à quoi ce PC peut servir. Deuxième phrase : son point fort.
+            - Ne cite aucun prix. N'invente aucune pièce ni aucune caractéristique.
             """;
 
     private final ChatClient chatClient;
@@ -35,7 +34,7 @@ public class RedacteurExplication {
     public RedacteurExplication(ChatClient.Builder builder) {
         this.chatClient = builder
                 .defaultSystem(CONSIGNES)
-                .defaultOptions(OllamaChatOptions.builder().numPredict(300))
+                .defaultOptions(OllamaChatOptions.builder().numPredict(100))
                 .build();
     }
 
@@ -46,12 +45,12 @@ public class RedacteurExplication {
                     .supplyAsync(() -> chatClient.prompt().user(fiche).call().content())
                     .get(DELAI_MAX_SECONDES, TimeUnit.SECONDS);
             if (texte != null && !texte.isBlank()) {
-                return texte.strip();
+                return texte.replace("**", "").strip();
             }
         } catch (Exception e) {
             LOG.warn("Explication de l'IA indisponible, texte de secours utilisé : {}", e.toString());
         }
-        return explicationDeSecours(pieces, budget, total);
+        return explicationDeSecours(pieces);
     }
 
     static String fiche(Collection<Piece> pieces, Set<Long> imposees, BigDecimal budget, BigDecimal total) {
@@ -74,13 +73,11 @@ public class RedacteurExplication {
                 lignes, Compatibilite.puissanceNecessaireW(pieces));
     }
 
-    static String explicationDeSecours(Collection<Piece> pieces, BigDecimal budget, BigDecimal total) {
-        Piece principale = pieces.stream().max((a, b) -> a.prix().compareTo(b.prix())).orElseThrow();
-        boolean sansGpu = pieces.stream().noneMatch(p -> p.type().equals(Categories.GPU));
-        return "Cette configuration coûte %s € pour un budget de %s €. La plus grosse part du budget va à la pièce « %s » (%s €). %s Toutes les pièces ont été vérifiées entre elles : socket, type de mémoire, format du boîtier et puissance de l'alimentation."
-                .formatted(euros(total), euros(budget), principale.nom(), euros(principale.prix()),
-                        sansGpu ? "Il n'y a pas de carte graphique : le processeur gère l'affichage, ce qui suffit pour la bureautique et le multimédia."
-                                : "La carte graphique est le poste le plus important pour le jeu.");
+    static String explicationDeSecours(Collection<Piece> pieces) {
+        return pieces.stream().filter(p -> p.type().equals(Categories.GPU)).findFirst()
+                .map(gpu -> "Ce PC est taillé pour le jeu et la création. Son point fort est sa carte graphique, la %s."
+                        .formatted(gpu.nom()))
+                .orElse("Ce PC convient à la bureautique et au multimédia. Son point fort est de se passer de carte graphique, grâce aux graphismes intégrés au processeur.");
     }
 
     private static String euros(BigDecimal montant) {

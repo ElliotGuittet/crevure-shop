@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { CATEGORIES } from '../api/categories'
+import { useNoel } from '../theme/useNoel'
 import { useTheme } from '../theme/useTheme'
 import Icone from './Icone'
 import styles from './Layout.module.css'
@@ -9,6 +10,7 @@ const classeLien = ({ isActive }) => `${styles.lien} ${isActive ? styles.actif :
 
 export default function Layout() {
   const [theme, basculerTheme] = useTheme()
+  const [noel, basculerNoel] = useNoel()
   const [recherche, setRecherche] = useState('')
   const navigate = useNavigate()
   const surCatalogue = useLocation().pathname === '/catalogue'
@@ -45,6 +47,9 @@ export default function Layout() {
             <NavLink to="/" end className={classeLien}>Configurateur</NavLink>
             <NavLink to="/catalogue" className={classeLien}>Catalogue</NavLink>
           </nav>
+          <button className="btn" onClick={basculerNoel}>
+            {noel ? 'Thème normal' : 'Thème de Noël'}
+          </button>
           <button className="btn" onClick={basculerTheme} aria-label="Changer de thème">
             {theme === 'sombre' ? 'Thème clair' : 'Thème sombre'}
           </button>

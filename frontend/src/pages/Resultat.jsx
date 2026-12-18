@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { CATEGORIES, ordreCategorie } from '../api/categories'
-import { lireConfiguration } from '../api/client'
+import { demanderMot, garderConfiguration, lireConfiguration } from '../api/client'
+import Affinage from '../components/Affinage'
 import CarteComposant from '../components/CarteComposant'
 import Icone from '../components/Icone'
 import { formaterPrix } from '../utils/format'
@@ -14,7 +15,23 @@ function caracteristiques(piece) {
 
 export default function Resultat() {
   const { reference } = useParams()
-  const [config] = useState(() => lireConfiguration(reference))
+  const [config, setConfig] = useState(() => lireConfiguration(reference))
+
+  // Après un changement de pièces, l’IA réécrit son mot ; une réponse devenue périmée est ignorée.
+  useEffect(() => {
+    if (!config?.motPerime) return
+    let actif = true
+    const terminer = (explication) => {
+      if (!actif) return
+      const maj = { ...config, explication, motPerime: false }
+      garderConfiguration(maj)
+      setConfig(maj)
+    }
+    demanderMot(config).then(terminer, () => terminer(config.explication))
+    return () => {
+      actif = false
+    }
+  }, [config])
 
   if (!config) {
     return (
@@ -46,11 +63,30 @@ export default function Resultat() {
           <h1>Ta config est prête</h1>
           <p>{pieces.length} pièces compatibles entre elles</p>
         </div>
+        <div className={`carte ${styles.total}`}>
+          <div className={styles.detailBudget}>Prix total</div>
+          <div className={`prix ${styles.montant}`}>{formaterPrix(config.prixTotal)}</div>
+          {config.budget && (
+            <>
+              <div className={styles.jauge}>
+                <div
+                  className={`${styles.remplissage} ${depasse ? styles.depasse : ''}`}
+                  style={{ width: `${ratio * 100}%` }}
+                />
+              </div>
+              <div className={styles.detailBudget}>
+                {depasse
+                  ? `Dépasse le budget de ${formaterPrix(config.prixTotal - config.budget)}`
+                  : `${formaterPrix(config.budget - config.prixTotal)} restants sur ${formaterPrix(config.budget)}`}
+              </div>
+            </>
+          )}
+        </div>
         <Link to="/" className="btn">Nouvelle config</Link>
       </div>
 
       <div className={styles.grille}>
-        <section className="grille-produits" aria-label="Pièces de la configuration">
+        <section className={`grille-produits ${styles.pieces}`} aria-label="Pièces de la configuration">
           {pieces.map((p) => (
             <CarteComposant
               key={p.id}
@@ -71,28 +107,12 @@ export default function Resultat() {
         </section>
 
         <aside className={styles.cote}>
-          <div className={`carte ${styles.total}`}>
-            <div className={styles.detailBudget}>Prix total</div>
-            <div className={`prix ${styles.montant}`}>{formaterPrix(config.prixTotal)}</div>
-            {config.budget && (
-              <>
-                <div className={styles.jauge}>
-                  <div
-                    className={`${styles.remplissage} ${depasse ? styles.depasse : ''}`}
-                    style={{ width: `${ratio * 100}%` }}
-                  />
-                </div>
-                <div className={styles.detailBudget}>
-                  {depasse
-                    ? `Dépasse le budget de ${formaterPrix(config.prixTotal - config.budget)}`
-                    : `${formaterPrix(config.budget - config.prixTotal)} restants sur ${formaterPrix(config.budget)}`}
-                </div>
-              </>
-            )}
-          </div>
+          {!config.simulee && <Affinage config={config} onChange={setConfig} />}
           <div className={`carte ${styles.explication}`}>
             <h2>Le mot de l'IA</h2>
-            <p>{config.explication}</p>
+            <p aria-live="polite">
+              {config.motPerime ? 'L’IA met à jour son mot…' : config.explication?.replaceAll('**', '')}
+            </p>
           </div>
         </aside>
       </div>

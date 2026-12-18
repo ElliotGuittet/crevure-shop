@@ -66,8 +66,55 @@ export async function demanderConseil({ budget, pieces = [] }) {
   return resultat
 }
 
+// Le back revérifie la configuration envoyée, et garde les demandes précédentes en session.
+export async function affinerConfiguration(config, message) {
+  const resultat = await appeler(`/api/conseil/${config.reference}/affiner`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      message,
+      budget: config.budget,
+      pieces: config.pieces.map((p) => Number(p.id)),
+      imposees: config.pieces.filter((p) => p.impose).map((p) => Number(p.id)),
+    }),
+  })
+  // le mot de l'IA est à réécrire dès que les pièces changent
+  const ids = (c) => c.pieces.map((p) => Number(p.id)).sort().join()
+  const motPerime = config.motPerime || ids(config) !== ids(resultat)
+  const nouvelle = { ...resultat, explication: config.explication, motPerime }
+  garderConfiguration(nouvelle)
+  return { config: nouvelle, reponse: resultat.explication }
+}
+
 // Pas encore de route pour relire une config : on la garde dans le navigateur.
 export function lireConfiguration(reference) {
   const brut = sessionStorage.getItem(`config-${reference}`)
   return brut ? JSON.parse(brut) : null
+}
+
+// Les échanges avec l'IA suivent la configuration, pour les retrouver en revenant sur la page.
+export function lireEchanges(reference) {
+  const brut = sessionStorage.getItem(`echanges-${reference}`)
+  return brut ? JSON.parse(brut) : []
+}
+
+export function garderEchanges(reference, echanges) {
+  sessionStorage.setItem(`echanges-${reference}`, JSON.stringify(echanges))
+}
+
+export function garderConfiguration(config) {
+  sessionStorage.setItem(`config-${config.reference}`, JSON.stringify(config))
+}
+
+export async function demanderMot(config) {
+  const { texte } = await appeler('/api/conseil/mot', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      budget: config.budget,
+      pieces: config.pieces.map((p) => Number(p.id)),
+      imposees: config.pieces.filter((p) => p.impose).map((p) => Number(p.id)),
+    }),
+  })
+  return texte
 }
