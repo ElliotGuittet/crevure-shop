@@ -1,11 +1,11 @@
 /*
- * Thème de Noël. Il se retire en supprimant son import dans main.jsx.
+ * Thème de Noël. Il s'applique quand <html> porte data-noel (voir useNoel.js).
  * Il remplace les couleurs de index.css et ajoute une guirlande et de la neige,
- * sans toucher aux composants.
+ * sans toucher au style des composants.
  */
 
-:root,
-:root[data-ambiance='sombre'] {
+:root[data-noel],
+:root[data-noel][data-ambiance='sombre'] {
   --fond: #0c1712;
   --surface: #13231b;
   --surface-2: #182d22;
@@ -17,7 +17,7 @@
   --or: #f2c14e;
 }
 
-:root[data-ambiance='clair'] {
+:root[data-noel][data-ambiance='clair'] {
   --fond: #f7f3ea;
   --surface: #ffffff;
   --surface-2: #fbf9f4;
@@ -29,21 +29,21 @@
   --or: #a97c12;
 }
 
-.btn-principal:hover:not(:disabled) {
+:root[data-noel] .btn-principal:hover:not(:disabled) {
   background: #8e1b1b;
 }
 
-.surtitre {
+:root[data-noel] .surtitre {
   color: var(--or);
 }
 
 /* Guirlande lumineuse sous l'en-tête */
-#root > header {
+:root[data-noel] #root > header {
   position: relative;
   border-bottom: 2px solid #1f6b43;
 }
 
-#root > header::after {
+:root[data-noel] #root > header::after {
   content: '';
   position: absolute;
   z-index: 5;
@@ -61,8 +61,8 @@
 }
 
 /* Neige : deux couches de flocons, par-dessus la page mais sans bloquer les clics */
-body::before,
-body::after {
+:root[data-noel] body::before,
+:root[data-noel] body::after {
   content: '';
   position: fixed;
   inset: 0;
@@ -78,15 +78,15 @@ body::after {
   animation: noel-neige 14s linear infinite;
 }
 
-body::after {
+:root[data-noel] body::after {
   background-size: 410px 410px;
   opacity: 0.3;
   animation-duration: 29s;
 }
 
 /* En clair, des flocons bleutés restent visibles sur le fond crème */
-:root[data-ambiance='clair'] body::before,
-:root[data-ambiance='clair'] body::after {
+:root[data-noel][data-ambiance='clair'] body::before,
+:root[data-noel][data-ambiance='clair'] body::after {
   filter: brightness(0.7) sepia(1) hue-rotate(170deg) saturate(2);
 }
 
@@ -97,7 +97,7 @@ body::after {
   }
 }
 
-body::after {
+:root[data-noel] body::after {
   animation-name: noel-neige-lointaine;
 }
 
@@ -117,12 +117,12 @@ body::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  body::before,
-  body::after {
+  :root[data-noel] body::before,
+  :root[data-noel] body::after {
     display: none;
   }
 
-  #root > header::after {
+  :root[data-noel] #root > header::after {
     animation: none;
   }
 }
